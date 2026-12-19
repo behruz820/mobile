@@ -2,27 +2,16 @@
 <html lang="uz">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Amikin: Vikinglar Dengizi 3D</title>
+  <title>Mobile Arena 3D — 5v5 MOBA</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
-
-    :root {
-      --bg-dark: #07111e;
-      --panel-bg: rgba(8, 18, 32, 0.84);
-      --panel-border: rgba(148, 163, 184, 0.22);
-      --accent-gold: #f59e0b;
-      --accent-teal: #2dd4bf;
-      --accent-sky: #38bdf8;
-      --text-main: #f8fafc;
-      --text-muted: #94a3b8;
-    }
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap');
 
     * {
       box-sizing: border-box;
       user-select: none;
+      -webkit-user-select: none;
       -webkit-tap-highlight-color: transparent;
     }
 
@@ -32,2782 +21,1731 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background-color: var(--bg-dark);
-      color: var(--text-main);
-      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: #070d19;
+      color: #f8fafc;
+      font-family: 'Inter', system-ui, sans-serif;
     }
 
     #game-canvas {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
       display: block;
-      z-index: 1;
+      width: 100vw;
+      height: 100vh;
+      touch-action: none;
       cursor: grab;
     }
-
-    #game-canvas:active {
+    #game-canvas.dragging {
       cursor: grabbing;
     }
 
-    .hud-layer {
+    #overlay-canvas {
       position: fixed;
       inset: 0;
-      z-index: 20;
+      width: 100vw;
+      height: 100vh;
       pointer-events: none;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      padding: 12px;
+      z-index: 10;
     }
 
-    .hud-interactive {
-      pointer-events: auto;
-    }
-
-    .glass-card {
-      background: var(--panel-bg);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border: 1px solid var(--panel-border);
-      border-radius: 16px;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
-    }
-
-    .btn-pill {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      padding: 8px 14px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 700;
-      color: #f8fafc;
-      background: linear-gradient(135deg, rgba(30, 58, 95, 0.92), rgba(15, 23, 42, 0.95));
-      border: 1px solid rgba(148, 163, 184, 0.35);
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
-      transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease;
-      cursor: pointer;
-    }
-
-    .btn-pill:hover {
-      transform: translateY(-1px);
-      border-color: rgba(56, 189, 248, 0.75);
-    }
-
-    .btn-pill:active {
-      transform: translateY(0) scale(0.97);
-    }
-
-    .btn-gold {
-      background: linear-gradient(135deg, #f59e0b, #d97706);
-      color: #090d16;
-      border-color: rgba(254, 243, 199, 0.55);
-    }
-
-    .btn-teal {
-      background: linear-gradient(135deg, #14b8a6, #0d9488);
-      color: #041312;
-      border-color: rgba(153, 246, 228, 0.55);
-    }
-
-    .btn-danger {
-      background: linear-gradient(135deg, #ef4444, #b91c1c);
-      color: #ffffff;
-      border-color: rgba(254, 202, 202, 0.5);
-    }
-
-    #interact-prompt {
-      position: fixed;
-      left: 50%;
-      bottom: 84px;
-      transform: translateX(-50%);
-      z-index: 35;
-      pointer-events: auto;
-      display: none;
-      align-items: center;
-      gap: 10px;
-      padding: 10px 18px;
-      border-radius: 999px;
-      background: rgba(8, 16, 29, 0.92);
-      border: 1px solid rgba(245, 158, 11, 0.65);
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.6);
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    #interact-prompt.visible {
-      display: inline-flex;
-    }
-
-    .key-badge {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      min-width: 24px;
-      height: 24px;
-      padding: 0 6px;
-      border-radius: 7px;
-      background: linear-gradient(180deg, #fbbf24, #d97706);
-      color: #090d16;
-      font-weight: 800;
-      font-size: 12px;
-      box-shadow: 0 2px 0 #78350f;
-    }
-
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      z-index: 60;
-      background: rgba(2, 6, 14, 0.82);
+    .glass-hud {
+      background: rgba(9, 17, 32, 0.82);
       backdrop-filter: blur(8px);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 14px;
+      border: 1px solid rgba(148, 163, 184, 0.25);
     }
 
-    .modal-backdrop.hidden {
-      display: none !important;
-    }
-
-    #start-screen {
-      z-index: 90;
-      background: radial-gradient(circle at 25% 20%, rgba(20, 184, 166, 0.22), transparent 50%),
-                  radial-gradient(circle at 80% 75%, rgba(245, 158, 11, 0.22), transparent 55%),
-                  linear-gradient(160deg, #050c16 0%, #0b192c 55%, #07101c 100%);
-    }
-
-    #toast-container {
-      position: fixed;
-      top: 76px;
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 70;
+    .skill-btn {
+      position: relative;
+      border-radius: 9999px;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 6px;
-      pointer-events: none;
-      max-width: 92vw;
-    }
-
-    .toast-item {
-      padding: 8px 16px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 700;
-      background: rgba(10, 20, 36, 0.94);
-      border: 1px solid rgba(56, 189, 248, 0.45);
-      color: #f8fafc;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
-      animation: toastPop 0.2s ease-out;
-    }
-
-    @keyframes toastPop {
-      from { opacity: 0; transform: translateY(-6px) scale(0.96); }
-      to { opacity: 1; transform: translateY(0) scale(1); }
-    }
-
-    /* Mobile touch controls */
-    .touch-pad {
-      position: fixed;
-      bottom: 16px;
-      z-index: 30;
-      display: none;
-      gap: 6px;
-      pointer-events: auto;
-    }
-
-    @media (max-width: 900px) {
-      .touch-pad {
-        display: grid;
-      }
-      .desktop-hint {
-        display: none !important;
-      }
-    }
-
-    .touch-btn {
-      width: 44px;
-      height: 44px;
-      border-radius: 12px;
-      background: rgba(10, 20, 36, 0.85);
-      border: 1px solid rgba(148, 163, 184, 0.35);
-      color: #f8fafc;
+      justify-content: center;
       font-weight: 800;
-      font-size: 14px;
+      color: #fff;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55);
+      transition: transform 0.08s ease;
+      touch-action: manipulation;
+    }
+    .skill-btn:active {
+      transform: scale(0.92);
+    }
+    .cd-overlay {
+      position: absolute;
+      inset: 0;
+      border-radius: 9999px;
+      background: rgba(2, 6, 23, 0.78);
       display: flex;
       align-items: center;
       justify-content: center;
+      font-size: 15px;
+      font-weight: 900;
+      color: #facc15;
     }
 
-    .custom-scroll::-webkit-scrollbar {
-      width: 6px;
+    /* Joystick */
+    #joystick-zone {
+      position: fixed;
+      left: 20px;
+      bottom: 20px;
+      width: 132px;
+      height: 132px;
+      border-radius: 9999px;
+      background: rgba(15, 23, 42, 0.42);
+      border: 2px solid rgba(56, 189, 248, 0.45);
+      z-index: 30;
+      touch-action: none;
+      display: none;
+      align-items: center;
+      justify-content: center;
     }
-    .custom-scroll::-webkit-scrollbar-thumb {
-      background: rgba(148, 163, 184, 0.3);
-      border-radius: 999px;
+    #joystick-knob {
+      width: 54px;
+      height: 54px;
+      border-radius: 9999px;
+      background: radial-gradient(circle at 35% 35%, #38bdf8, #0284c7);
+      border: 2px solid #e0f2fe;
+      box-shadow: 0 4px 14px rgba(56, 189, 248, 0.55);
+      pointer-events: none;
     }
   </style>
 </head>
 <body>
-  <!-- 3D Three.js Canvas -->
+  <!-- 3D Three.js WebGL Canvas -->
   <canvas id="game-canvas"></canvas>
+  <!-- 2D Overlay Canvas (HP Bars, Names, Minimap) -->
+  <canvas id="overlay-canvas"></canvas>
 
-  <!-- Toast notifications -->
-  <div id="toast-container"></div>
-
-  <!-- Proximity [E] Prompt -->
-  <button id="interact-prompt" type="button">
-    <span class="key-badge">E</span>
-    <span id="interact-label">Menyuni ochish</span>
-  </button>
-
-  <!-- Top & Bottom HUD -->
-  <div class="hud-layer" id="game-hud" style="display:none;">
-    <!-- Top Bar -->
-    <div class="flex flex-wrap items-start justify-between gap-2">
-      <!-- Resources & Settlement Status -->
-      <div class="glass-card hud-interactive px-3 py-2 flex flex-wrap items-center gap-3 text-xs">
-        <div class="flex items-center gap-1.5 font-bold text-amber-300">
-          <span>🪵</span>
-          <span id="hud-wood">120</span>
+  <!-- Start / Hero Selection Overlay -->
+  <div id="start-overlay" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/90 backdrop-blur-md">
+    <div class="w-full max-w-2xl rounded-2xl border border-amber-400/35 bg-slate-900/95 p-6 shadow-2xl space-y-5">
+      <div class="text-center space-y-1">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-400/35 text-amber-300 text-xs font-bold">
+          ⚔️ 5v5 MOBA • 3 Yo‘lak • Minoralar & Nexus
         </div>
-        <div class="flex items-center gap-1.5 font-bold text-slate-200">
-          <span>🪨</span>
-          <span id="hud-stone">100</span>
-        </div>
-        <div class="flex items-center gap-1.5 font-bold text-yellow-400">
-          <span>🪙</span>
-          <span id="hud-gold">150</span>
-        </div>
-        <div class="h-4 w-px bg-slate-600/60"></div>
-        <div class="font-semibold text-teal-300">
-          <span>🏝️</span>
-          <span id="hud-island">O‘zbekiston</span>
-        </div>
-        <div class="font-semibold text-sky-300">
-          <span>🏛️</span>
-          <span id="hud-stage">Qishloq</span>
-        </div>
-        <div class="font-semibold text-emerald-300">
-          <span>👥</span>
-          <span id="hud-pop">12</span>
-          <span class="text-slate-400 font-normal">(⚔️<span id="hud-troops">4</span>)</span>
-        </div>
-        <div class="font-semibold text-amber-400">
-          <span>⛵</span>
-          <span id="hud-ship">1-bosqich</span>
-        </div>
-        <div class="font-semibold text-purple-300">
-          <span>🐾</span>
-          <span id="hud-pets">0</span>
-        </div>
+        <h1 class="text-3xl sm:text-4xl font-black tracking-tight bg-gradient-to-r from-sky-300 via-amber-300 to-rose-400 bg-clip-text text-transparent">
+          MOBILE ARENA
+        </h1>
+        <p class="text-xs sm:text-sm text-slate-400">
+          Qahramoningizni tanlang va dushman bazasini (Nexus) yakson qiling!
+        </p>
       </div>
 
-      <!-- Top-Right Action Buttons -->
-      <div class="flex flex-wrap items-center gap-2 hud-interactive">
-        <button class="btn-pill btn-gold" id="btn-open-map" type="button">
-          🗺️ Dunyo Xaritasi
-        </button>
-        <button class="btn-pill btn-teal" id="btn-open-quests" type="button">
-          📜 Topshiriqlar (<span id="hud-quest-count">0</span>)
-        </button>
-        <button class="btn-pill" id="btn-open-base" type="button">
-          🏗️ Baza & Qurilish
-        </button>
-        <button class="btn-pill" id="btn-open-ship" type="button">
-          ⚓ Kema & Kayutalar
-        </button>
-        <button class="btn-pill" id="btn-toggle-mode" type="button">
-          🚶 Piyoda / Kema
-        </button>
-      </div>
-    </div>
+      <div id="hero-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
 
-    <!-- Bottom Bar: Compact Controls & Target Info -->
-    <div class="flex flex-wrap items-end justify-between gap-2">
-      <div class="glass-card hud-interactive px-3 py-2 text-[11px] text-slate-300 desktop-hint">
-        <span class="font-bold text-amber-300">W/A/S/D</span> yoki <span class="font-bold text-amber-300">◀▲▼▶</span> — Kamera bo‘yicha harakat/suzish &nbsp;|&nbsp;
-        <span class="font-bold text-teal-300">Q</span> — Yog‘och/Tosh olish &nbsp;|&nbsp;
-        <span class="font-bold text-sky-300">E</span> — Bino/Kayuta menyusi &nbsp;|&nbsp;
-        <span class="font-bold text-rose-300">F</span> — Hujum / Bo‘ysundirish (&le;40% HP) &nbsp;|&nbsp;
-        <span class="font-bold text-purple-300">Sichqoncha</span> — Kamerani burish
-      </div>
-
-      <div class="glass-card hud-interactive px-3 py-2 text-[11px] flex items-center gap-3">
+      <div class="flex flex-wrap items-center justify-between gap-3 pt-2 text-[11px] text-slate-400">
         <div>
-          <span class="text-slate-400">Chizmalar:</span>
-          <span class="font-bold text-amber-300" id="hud-blueprints">0</span>
+          <strong class="text-sky-300">Kompyuter:</strong> WASD — Yurish | Sichqoncha (Chap/O‘ng tortish) — Kamera | G‘ildirak — Zoom | Space — Zarba | Q, E, R — Skillar
         </div>
-        <div>
-          <span class="text-slate-400">Holat:</span>
-          <span class="font-bold text-sky-300" id="hud-mode-label">Piyoda</span>
-        </div>
-        <div>
-          <span class="text-slate-400">FPS:</span>
-          <span class="font-bold text-emerald-300" id="hud-fps">60</span>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Mobile Touch D-Pad & Action Buttons -->
-  <div class="touch-pad" style="left:14px; grid-template-columns: repeat(3, 44px);">
-    <div></div>
-    <button class="touch-btn" id="touch-up" type="button">▲</button>
-    <div></div>
-    <button class="touch-btn" id="touch-left" type="button">◀</button>
-    <button class="touch-btn" id="touch-down" type="button">▼</button>
-    <button class="touch-btn" id="touch-right" type="button">▶</button>
-  </div>
-
-  <div class="touch-pad" style="right:14px; grid-template-columns: repeat(2, 54px);">
-    <button class="touch-btn" style="width:54px;" id="touch-gather" type="button">Q</button>
-    <button class="touch-btn" style="width:54px;" id="touch-interact" type="button">E</button>
-    <button class="touch-btn" style="width:54px;" id="touch-attack" type="button">F</button>
-    <button class="touch-btn" style="width:54px;" id="touch-cam" type="button">🎥</button>
-  </div>
-
-  <!-- Start Screen -->
-  <div class="modal-backdrop" id="start-screen">
-    <div class="glass-card max-w-2xl w-full p-6 md:p-8 text-center space-y-5">
-      <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-amber-500/15 border border-amber-400/35 text-amber-300 text-xs font-bold">
-        <span>⚔️ Viking Rise</span>
-        <span>•</span>
-        <span>⚓ Sea of Conquest</span>
-        <span>•</span>
-        <span>🐾 Amikin</span>
-      </div>
-
-      <h1 class="text-3xl md:text-5xl font-extrabold tracking-tight bg-gradient-to-r from-amber-200 via-amber-400 to-teal-300 bg-clip-text text-transparent">
-        Amikin: Vikinglar Dengizi 3D
-      </h1>
-
-      <p class="text-sm md:text-base text-slate-300 max-w-xl mx-auto leading-relaxed">
-        <strong>O‘zbekiston</strong> baza orolidan boshlang, qishloqdan shahargacha birma-bir quring,
-        <strong>4 bosqichli kema</strong> va ichki kayutalar bilan <strong>10 ta orol</strong> dengizida
-        qutqaruv, jang va <strong>&le;40% HP</strong> hayvonlarni bo‘ysundirish sarguzashtiga otlaning!
-      </p>
-
-      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-left text-xs">
-        <div class="p-3 rounded-xl bg-slate-900/75 border border-slate-700/60">
-          <div class="font-bold text-amber-300 mb-0.5">🏝️ 10 Oroldan Dengiz</div>
-          <div class="text-slate-400">R = 7200 keng dunyo va 1-tap xarita</div>
-        </div>
-        <div class="p-3 rounded-xl bg-slate-900/75 border border-slate-700/60">
-          <div class="font-bold text-teal-300 mb-0.5">🏗️ Tirik Qurilish</div>
-          <div class="text-slate-400">Poydevordan to‘liq binogacha, yo‘laklar</div>
-        </div>
-        <div class="p-3 rounded-xl bg-slate-900/75 border border-slate-700/60">
-          <div class="font-bold text-rose-300 mb-0.5">🐾 Hamrohlar (&le;40%)</div>
-          <div class="text-slate-400">Zaiflashtiring va o‘zingizga bo‘ysundiring</div>
-        </div>
-        <div class="p-3 rounded-xl bg-slate-900/75 border border-slate-700/60">
-          <div class="font-bold text-sky-300 mb-0.5">📜 Kunlik Chizmalar</div>
-          <div class="text-slate-400">Jonli hisob, chizmalar va yangi oqim</div>
-        </div>
-      </div>
-
-      <div id="start-error-banner" class="hidden text-xs text-rose-300 bg-rose-950/60 border border-rose-500/40 rounded-xl p-2.5"></div>
-
-      <div class="pt-1 flex flex-col sm:flex-row items-center justify-center gap-3">
-        <button id="btn-start-game" type="button" class="btn-pill btn-gold text-base px-8 py-3.5 w-full sm:w-auto">
-          🚀 Boshlash
+        <button id="btn-play" type="button" class="w-full sm:w-auto px-8 py-3 rounded-xl font-black text-slate-950 bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 shadow-lg shadow-amber-500/25 cursor-pointer">
+          🚀 JANGNI BOSHLASH
         </button>
       </div>
     </div>
   </div>
 
-  <!-- 1-Tap Full World Map Modal -->
-  <div class="modal-backdrop hidden" id="world-map-modal">
-    <div class="glass-card max-w-3xl w-full p-5 space-y-4">
+  <!-- Game Over / Victory Overlay -->
+  <div id="end-overlay" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/85 backdrop-blur-md">
+    <div class="w-full max-w-md rounded-2xl border border-slate-700 bg-slate-900 p-6 text-center space-y-4 shadow-2xl">
+      <div id="end-badge" class="text-4xl">🏆</div>
+      <h2 id="end-title" class="text-3xl font-black text-amber-300">G‘ALABA!</h2>
+      <p id="end-stats" class="text-sm text-slate-300">K / D / A: 0 / 0 / 0</p>
+      <button id="btn-restart" type="button" class="w-full py-3 rounded-xl font-black text-slate-950 bg-gradient-to-r from-sky-400 to-teal-400 cursor-pointer">
+        🔄 QAYTA O‘YNASH
+      </button>
+    </div>
+  </div>
+
+  <!-- Top HUD -->
+  <div id="top-hud" class="fixed top-2 left-2 right-2 z-20 hidden items-start justify-between gap-2 pointer-events-none">
+    <!-- Score & Timer -->
+    <div class="glass-hud rounded-xl px-3 py-1.5 flex items-center gap-3 text-xs sm:text-sm font-extrabold">
+      <span class="text-sky-400">KO‘K <span id="hud-blue-kills">0</span></span>
+      <span class="text-slate-400 font-semibold text-[11px]" id="hud-timer">00:00</span>
+      <span class="text-rose-400"><span id="hud-red-kills">0</span> QIZIL</span>
+    </div>
+
+    <!-- Player KDA / Gold / Level -->
+    <div class="glass-hud rounded-xl px-3 py-1.5 flex items-center gap-3 text-xs font-bold">
+      <span class="text-amber-300">Lv.<span id="hud-lvl">1</span></span>
+      <span class="text-slate-200">KDA: <span id="hud-kda">0/0/0</span></span>
+      <span class="text-yellow-400">🪙 <span id="hud-gold">0</span></span>
+      <button id="btn-cam-reset" type="button" title="Kamerani markazlash (C)" class="pointer-events-auto px-2 py-0.5 rounded-lg bg-sky-500/20 border border-sky-400/50 text-sky-200 hover:bg-sky-500/35 cursor-pointer">
+        🎥
+      </button>
+      <button id="btn-shop" type="button" class="pointer-events-auto px-2.5 py-0.5 rounded-lg bg-amber-500/20 border border-amber-400/50 text-amber-200 hover:bg-amber-500/35 cursor-pointer">
+        +Do‘kon
+      </button>
+    </div>
+  </div>
+
+  <!-- Respawn Banner -->
+  <div id="respawn-banner" class="fixed top-16 left-1/2 -translate-x-1/2 z-20 hidden rounded-full bg-rose-950/90 border border-rose-500/60 px-5 py-1.5 text-sm font-black text-rose-200">
+    💀 Qayta tug‘ilish: <span id="respawn-sec">5</span>s
+  </div>
+
+  <!-- Quick Item Shop Modal -->
+  <div id="shop-modal" class="fixed inset-0 z-40 hidden items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm">
+    <div class="w-full max-w-md rounded-2xl border border-amber-400/40 bg-slate-900 p-4 space-y-3">
       <div class="flex items-center justify-between">
-        <div>
-          <h2 class="text-lg font-extrabold text-amber-300">🗺️ 1-Tap Dunyo Xaritasi (R = 7200)</h2>
-          <p class="text-xs text-slate-400">10 ta davlat siluetidagi orol, kema joylashuvi va tezkor yo‘nalish belgilash</p>
-        </div>
-        <button class="btn-pill" id="btn-close-map" type="button">✕ Yopish</button>
+        <h3 class="text-base font-extrabold text-amber-300">🛍️ Jang Jihozlari (Oltin: <span id="shop-gold">0</span>🪙)</h3>
+        <button id="btn-close-shop" type="button" class="px-3 py-1 rounded-lg bg-slate-800 text-xs font-bold cursor-pointer">✕</button>
       </div>
+      <div id="shop-items" class="grid grid-cols-1 gap-2"></div>
+    </div>
+  </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-center">
-        <div class="md:col-span-2 flex justify-center">
-          <canvas id="world-map-canvas" width="420" height="420" class="rounded-2xl border border-slate-700/80 bg-slate-950/90 max-w-full h-auto"></canvas>
-        </div>
-        <div class="space-y-2 max-h-[380px] overflow-y-auto custom-scroll pr-1" id="world-map-list"></div>
+  <!-- Mobile Virtual Joystick -->
+  <div id="joystick-zone">
+    <div id="joystick-knob"></div>
+  </div>
+
+  <!-- Skill & Attack Buttons (Bottom Right) -->
+  <div id="skills-hud" class="fixed right-4 bottom-4 z-30 hidden items-end gap-3">
+    <div class="flex flex-col items-end gap-2.5">
+      <div class="flex items-center gap-2.5">
+        <button id="btn-skill-3" type="button" class="skill-btn w-14 h-14 bg-gradient-to-br from-rose-500 to-orange-600 border-2 border-amber-200">
+          <span class="text-lg">🔥</span>
+          <span class="text-[9px]">R</span>
+          <div id="cd-3" class="cd-overlay hidden"></div>
+        </button>
+        <button id="btn-skill-2" type="button" class="skill-btn w-[52px] h-[52px] bg-gradient-to-br from-purple-500 to-indigo-600 border-2 border-purple-200">
+          <span class="text-base">⚡</span>
+          <span class="text-[9px]">E</span>
+          <div id="cd-2" class="cd-overlay hidden"></div>
+        </button>
+      </div>
+      <div class="flex items-center gap-2.5">
+        <button id="btn-skill-1" type="button" class="skill-btn w-[52px] h-[52px] bg-gradient-to-br from-sky-500 to-blue-600 border-2 border-sky-200">
+          <span class="text-base">💠</span>
+          <span class="text-[9px]">Q</span>
+          <div id="cd-1" class="cd-overlay hidden"></div>
+        </button>
+        <button id="btn-attack" type="button" class="skill-btn w-20 h-20 bg-gradient-to-br from-amber-400 to-orange-600 border-4 border-amber-100">
+          <span class="text-2xl">⚔️</span>
+          <span class="text-[10px]">SPACE</span>
+        </button>
       </div>
     </div>
   </div>
 
-  <!-- Building / Cabin / Settlement Menu Modal -->
-  <div class="modal-backdrop hidden" id="context-modal">
-    <div class="glass-card max-w-2xl w-full p-5 space-y-4 max-h-[88vh] overflow-y-auto custom-scroll">
-      <div class="flex items-center justify-between gap-2">
-        <div>
-          <h2 class="text-lg font-extrabold text-amber-300" id="context-title">Menyu</h2>
-          <p class="text-xs text-slate-400" id="context-subtitle">Batafsil ma’lumot va amallar</p>
-        </div>
-        <button class="btn-pill" id="btn-close-context" type="button">✕ Yopish</button>
-      </div>
-      <div id="context-body" class="space-y-3 text-xs"></div>
-    </div>
-  </div>
-
-  <!-- Daily Quests Modal -->
-  <div class="modal-backdrop hidden" id="quests-modal">
-    <div class="glass-card max-w-2xl w-full p-5 space-y-4 max-h-[88vh] overflow-y-auto custom-scroll">
-      <div class="flex items-center justify-between gap-2">
-        <div>
-          <h2 class="text-lg font-extrabold text-teal-300">📜 Kunlik Topshiriqlar & Chizmalar</h2>
-          <p class="text-xs text-slate-400">Har bir mos amal qolgan sonni 1 taga kamaytiradi; bajarilgach chizma va mukofot beriladi</p>
-        </div>
-        <button class="btn-pill" id="btn-close-quests" type="button">✕ Yopish</button>
-      </div>
-      <div id="quests-body" class="space-y-2.5 text-xs"></div>
-    </div>
-  </div>
+  <!-- Toast / Kill Feed -->
+  <div id="kill-feed" class="fixed top-14 right-3 z-20 flex flex-col items-end gap-1 pointer-events-none"></div>
 
   <script>
     (function () {
       'use strict';
 
-      // =========================================================================
-      // 1. CONSTANTS & WORLD CONFIGURATION (WORLD_RADIUS = 7200, 10 ISLANDS)
-      // =========================================================================
-      const WORLD_RADIUS = 7200;
-
-      const ISLAND_SPECS = [
+      // =====================================================================
+      // 1. HEROES, ITEMS & MAP CONFIG
+      // =====================================================================
+      const MAP_SIZE = 2400;
+      const HERO_TEMPLATES = [
         {
-          id: 'uzbekistan',
-          name: 'O‘zbekiston',
-          role: 'Baza Oroli',
-          x: 0,
-          z: 0,
-          radius: 760,
-          color: 0x2f7d4a,
-          accent: 0xf59e0b,
-          isBase: true,
-          silhouette: [
-            [-0.95, -0.35], [-0.55, -0.68], [0.05, -0.78], [0.65, -0.62],
-            [0.98, -0.25], [0.85, 0.25], [0.42, 0.58], [-0.18, 0.68],
-            [-0.68, 0.42], [-0.92, 0.05]
-          ],
-          description: 'Qadimiy markaziy baza oroli: Qishloq -> Shaharcha -> Shahar rivoji, barcha binolar va tersana.'
+          id: 'alucard',
+          name: 'Alucard',
+          role: 'Jangchi (Fighter)',
+          color: '#38bdf8',
+          capeColor: '#be123c',
+          armorColor: '#e2e8f0',
+          weaponType: 'greatsword',
+          emoji: '🗡️',
+          portrait: 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(
+            '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 120">' +
+            '<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0f172a"/><stop offset="100%" stop-color="#1e3a8a"/></linearGradient></defs>' +
+            '<rect width="180" height="120" rx="14" fill="url(#bg)"/>' +
+            '<polygon points="48,118 72,42 108,42 132,118" fill="#be123c" opacity="0.88"/>' +
+            '<path d="M62,118 L68,56 L112,56 L118,118 Z" fill="#1e293b" stroke="#38bdf8" stroke-width="2.5"/>' +
+            '<ellipse cx="66" cy="59" rx="13" ry="8" fill="#cbd5e1"/>' +
+            '<ellipse cx="114" cy="59" rx="13" ry="8" fill="#cbd5e1"/>' +
+            '<circle cx="90" cy="37" r="16" fill="#f1c27d"/>' +
+            '<path d="M73,36 Q74,14 96,15 Q111,17 112,42 L104,35 Q97,24 84,26 Z" fill="#f8fafc"/>' +
+            '<polygon points="136,12 145,22 134,88 128,88" fill="#e2e8f0" stroke="#7dd3fc" stroke-width="1.5"/>' +
+            '<rect x="121" y="86" width="22" height="5" rx="2" fill="#f59e0b"/>' +
+            '</svg>'
+          ),
+          hp: 920,
+          atk: 62,
+          speed: 235,
+          range: 92,
+          s1Name: 'Qilich To‘lqini',
+          s2Name: 'Tezkor Sakrash',
+          s3Name: 'Yorqin Zarba',
+          desc: 'Yaqin masofada kuchli zarba va tez harakat.'
         },
         {
-          id: 'norway',
-          name: 'Norvegiya',
-          role: 'Fyordlar & Dushman Garnizoni',
-          x: 2450,
-          z: -1650,
-          radius: 620,
-          color: 0x3b6e5c,
-          accent: 0x38bdf8,
-          silhouette: [
-            [-0.35, -0.95], [0.15, -0.88], [0.55, -0.45], [0.88, 0.05],
-            [0.45, 0.55], [-0.05, 0.92], [-0.42, 0.65], [-0.22, 0.15],
-            [-0.58, -0.35]
-          ],
-          description: 'Tik qoyali shimoliy orol — dushman qo‘shinlari, qutqaruv qayiqlari va Bo‘ri / Burgut makoni.'
+          id: 'miya',
+          name: 'Miya',
+          role: 'Mergan (Marksman)',
+          color: '#a855f7',
+          capeColor: '#6d28d9',
+          armorColor: '#f3e8ff',
+          weaponType: 'bow',
+          emoji: '🏹',
+          portrait: 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(
+            '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 120">' +
+            '<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#1e1b4b"/><stop offset="100%" stop-color="#6b21a8"/></linearGradient></defs>' +
+            '<rect width="180" height="120" rx="14" fill="url(#bg)"/>' +
+            '<polygon points="56,118 74,48 106,48 124,118" fill="#581c87"/>' +
+            '<path d="M68,118 L74,56 L106,56 L112,118 Z" fill="#a855f7" stroke="#e9d5ff" stroke-width="2"/>' +
+            '<circle cx="90" cy="38" r="15" fill="#f5d0b5"/>' +
+            '<path d="M74,35 Q90,14 108,35 Q116,58 112,86 L102,78 Q103,46 90,34 Q77,46 78,78 L68,86 Q64,58 74,35 Z" fill="#c084fc"/>' +
+            '<path d="M126,18 Q154,60 126,102" fill="none" stroke="#e9d5ff" stroke-width="4" stroke-linecap="round"/>' +
+            '<line x1="126" y1="18" x2="126" y2="102" stroke="#38bdf8" stroke-width="1.5"/>' +
+            '</svg>'
+          ),
+          hp: 690,
+          atk: 58,
+          speed: 245,
+          range: 255,
+          s1Name: 'Ko‘p O‘q',
+          s2Name: 'Muzlatish O‘qi',
+          s3Name: 'Ko‘rinmaslik',
+          desc: 'Uzoq masofadan tezkor o‘q uzish va qochish.'
         },
         {
-          id: 'japan',
-          name: 'Yaponiya',
-          role: 'Sharqiy Arxipelag',
-          x: 3400,
-          z: 1850,
-          radius: 600,
-          color: 0x4b7c44,
-          accent: 0xf43f5e,
-          silhouette: [
-            [-0.85, -0.75], [-0.45, -0.82], [-0.15, -0.35], [0.35, -0.15],
-            [0.88, 0.25], [0.72, 0.72], [0.25, 0.65], [-0.18, 0.22],
-            [-0.65, -0.18]
-          ],
-          description: 'Sharqiy orol — noyob ma’danlar, dushman guruhlari va chaqqon Tulki / Qoplon hamrohlari.'
-        },
-        {
-          id: 'iceland',
-          name: 'Islandiya',
-          role: 'Vulqon & Muz Qirg‘oq',
-          x: -2550,
-          z: -2200,
-          radius: 590,
-          color: 0x567788,
-          accent: 0x2dd4bf,
-          silhouette: [
-            [-0.92, -0.25], [-0.45, -0.72], [0.35, -0.78], [0.92, -0.32],
-            [0.82, 0.35], [0.25, 0.78], [-0.48, 0.68], [-0.85, 0.25]
-          ],
-          description: 'Sovuq shimol-g‘arb oroli — suzuvchi halokat qayiqlari, dushman qorovullari va Qutb/Tog‘ hayvonlari.'
-        },
-        {
-          id: 'greece',
-          name: 'Gretsiya',
-          role: 'Egey Qoyali Oroli',
-          x: 1150,
-          z: 3350,
-          radius: 580,
-          color: 0x6b8e4e,
-          accent: 0x60a5fa,
-          silhouette: [
-            [-0.75, -0.85], [0.15, -0.88], [0.85, -0.45], [0.62, 0.12],
-            [0.92, 0.52], [0.42, 0.88], [-0.25, 0.62], [-0.68, 0.15]
-          ],
-          description: 'Janubiy orol — qadimiy tosh konlari, dushman lageri va yovvoyi hayvonlar.'
-        },
-        {
-          id: 'turkey',
-          name: 'Turkiya',
-          role: 'Bo‘g‘oz Qo‘riqchisi',
-          x: -1350,
-          z: 3250,
-          radius: 630,
-          color: 0x4f8248,
-          accent: 0xf97316,
-          silhouette: [
-            [-0.96, -0.32], [-0.25, -0.58], [0.58, -0.62], [0.96, -0.22],
-            [0.92, 0.32], [0.25, 0.45], [-0.55, 0.38], [-0.92, 0.12]
-          ],
-          description: 'Keng yarimorol siluetli o‘lka — yog‘och o‘rmonlari, dushman askarlari va bo‘ysundiriladigan hayvonlar.'
-        },
-        {
-          id: 'italy',
-          name: 'Italiya',
-          role: 'Etikshak Oroli',
-          x: -3650,
-          z: 1150,
-          radius: 610,
-          color: 0x588547,
-          accent: 0xa3e635,
-          silhouette: [
-            [-0.75, -0.82], [-0.15, -0.78], [0.22, -0.25], [0.68, 0.12],
-            [0.82, 0.35], [0.45, 0.42], [0.22, 0.12], [0.48, 0.78],
-            [0.18, 0.88], [-0.08, 0.32], [-0.62, -0.15]
-          ],
-          description: 'G‘arbiy orol — dengiz qutqaruv nuqtalari, dushman qo‘shinlari va Ayiq / Bo‘ri o‘rmoni.'
-        },
-        {
-          id: 'brazil',
-          name: 'Braziliya',
-          role: 'Yashil Tropik Orol',
-          x: 4550,
-          z: -320,
-          radius: 680,
-          color: 0x228b46,
-          accent: 0xfacc15,
-          silhouette: [
-            [-0.55, -0.92], [0.25, -0.75], [0.88, -0.25], [0.72, 0.38],
-            [0.12, 0.88], [-0.45, 0.68], [-0.82, 0.15], [-0.75, -0.45]
-          ],
-          description: 'Serhosil sharqiy orol — qalin daraxtlar, Qoplon va Burgut hamrohlari, dushman guruhlari.'
-        },
-        {
-          id: 'egypt',
-          name: 'Misr',
-          role: 'Oltin Sohil Oroli',
-          x: -4450,
-          z: -1450,
-          radius: 600,
-          color: 0xb48a3e,
-          accent: 0xfbbf24,
-          silhouette: [
-            [-0.78, -0.78], [0.72, -0.78], [0.78, 0.78], [-0.78, 0.78]
-          ],
-          description: 'Oltin qumli g‘arbiy orol — boy tosh/oltin konlari, dushman posbonlari va qutqaruv qayig‘i.'
-        },
-        {
-          id: 'canada',
-          name: 'Kanada',
-          role: 'Shimoliy Kenglik Oroli',
-          x: 220,
-          z: -4750,
-          radius: 690,
-          color: 0x3c7656,
-          accent: 0x38bdf8,
-          silhouette: [
-            [-0.95, -0.55], [-0.35, -0.88], [0.45, -0.82], [0.95, -0.42],
-            [0.75, 0.25], [0.28, 0.45], [0.15, 0.85], [-0.35, 0.65],
-            [-0.85, 0.18]
-          ],
-          description: 'Shimoliy ulkan orol — Ayiq va Bo‘ri hamrohlari, dushman otryadi va keng o‘rmonlar.'
+          id: 'eudora',
+          name: 'Eudora',
+          role: 'Sehrgar (Mage)',
+          color: '#f59e0b',
+          capeColor: '#0369a1',
+          armorColor: '#fef08a',
+          weaponType: 'staff',
+          emoji: '⚡',
+          portrait: 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(
+            '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 120">' +
+            '<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0c4a6e"/><stop offset="100%" stop-color="#92400e"/></linearGradient></defs>' +
+            '<rect width="180" height="120" rx="14" fill="url(#bg)"/>' +
+            '<polygon points="52,118 72,50 108,50 128,118" fill="#0284c7" stroke="#fde047" stroke-width="2"/>' +
+            '<circle cx="90" cy="39" r="14.5" fill="#f5d0b5"/>' +
+            '<path d="M75,34 L90,17 L105,34 Z" fill="#38bdf8" stroke="#facc15" stroke-width="2"/>' +
+            '<line x1="134" y1="26" x2="134" y2="106" stroke="#facc15" stroke-width="4" stroke-linecap="round"/>' +
+            '<circle cx="134" cy="24" r="9" fill="#38bdf8" stroke="#fef08a" stroke-width="2.5"/>' +
+            '</svg>'
+          ),
+          hp: 730,
+          atk: 54,
+          speed: 230,
+          range: 235,
+          s1Name: 'Chaqmoq Sferasi',
+          s2Name: 'Elektr Qamal',
+          s3Name: 'Osmon Chaqmog‘i',
+          desc: 'Bir zumda katta sehrli zarar yetkazadi.'
         }
       ];
 
-      // Required building catalog with distinct architecture & functions
-      const BUILDING_DEFS = [
-        {
-          id: 'bosh_qala',
-          name: 'Bosh Qal’a',
-          category: 'Markaz',
-          x: -95, z: -85,
-          cost: { wood: 50, stone: 40, gold: 40 },
-          stepCost: { wood: 18, stone: 14, gold: 12 },
-          maxLevel: 4,
-          propType: 'keep',
-          desc: 'Baza yuragi: Qishloq -> Shaharcha -> Shahar darajasini oshiradi va qo‘shin sig‘imini kengaytiradi.'
-        },
-        {
-          id: 'kengash_zali',
-          name: 'Kengash / Xarita Zali',
-          category: 'Markaz',
-          x: 95, z: -85,
-          cost: { wood: 40, stone: 30, gold: 30 },
-          stepCost: { wood: 14, stone: 10, gold: 10 },
-          maxLevel: 3,
-          propType: 'hall',
-          desc: '10 orol razvedkasi, dengiz marshrutlari va topshiriq chizmalarini boshqarish zali.'
-        },
-        {
-          id: 'aholi_uylari',
-          name: 'Aholi Uylari',
-          category: 'Turar-joy',
-          x: -230, z: 45,
-          cost: { wood: 30, stone: 15, gold: 15 },
-          stepCost: { wood: 12, stone: 8, gold: 6 },
-          maxLevel: 5,
-          propType: 'houses',
-          desc: 'Aholi ko‘paygan sari yangi uylar qo‘shiladi va fuqarolar avtomatik ko‘payib boradi.'
-        },
-        {
-          id: 'qutqarilganlar_uyi',
-          name: 'Qutqarilganlar / Mehmonxona Uyi',
-          category: 'Turar-joy',
-          x: -225, z: 185,
-          cost: { wood: 35, stone: 20, gold: 20 },
-          stepCost: { wood: 14, stone: 8, gold: 8 },
-          maxLevel: 3,
-          propType: 'inn',
-          desc: 'Dengizdagi halokat qayiqlardan qutqarilgan aholi va asir/yangi fuqarolar maskani.'
-        },
-        {
-          id: 'qoshin_kazarmasi',
-          name: 'Qo‘shin Kazarmasi',
-          category: 'Mudofaa',
-          x: 215, z: 55,
-          cost: { wood: 45, stone: 35, gold: 35 },
-          stepCost: { wood: 16, stone: 12, gold: 12 },
-          maxLevel: 4,
-          propType: 'barracks',
-          desc: 'Askarlarni tayyorlaydi va ergashuvchi qo‘shin safini kuchaytiradi.'
-        },
-        {
-          id: 'mashq_maydoni',
-          name: 'Mashq Maydoni',
-          category: 'Mudofaa',
-          x: 225, z: 205,
-          cost: { wood: 35, stone: 25, gold: 25 },
-          stepCost: { wood: 12, stone: 10, gold: 10 },
-          maxLevel: 3,
-          propType: 'training',
-          desc: 'Qo‘shinning hujum va himoya kuchini oshiradi, jangdagi qahramonlikni kuchaytiradi.'
-        },
-        {
-          id: 'himoya_minorasi',
-          name: 'Himoya Minoralari',
-          category: 'Mudofaa',
-          x: 135, z: -235,
-          cost: { wood: 35, stone: 45, gold: 25 },
-          stepCost: { wood: 12, stone: 16, gold: 10 },
-          maxLevel: 3,
-          propType: 'tower',
-          desc: 'Baza qirg‘og‘ini qo‘riqlovchi yog‘och-tosh qo‘riqchi minoralari.'
-        },
-        {
-          id: 'hayvon_uyasi',
-          name: 'Uy Hayvonlari Uyasi',
-          category: 'Amikin',
-          x: -115, z: 235,
-          cost: { wood: 35, stone: 20, gold: 25 },
-          stepCost: { wood: 12, stone: 8, gold: 10 },
-          maxLevel: 3,
-          propType: 'pet_nest',
-          desc: 'Bo‘ysundirilgan Tulki, Bo‘ri, Burgut, Ayiq va Qoplon hamrohlar uyi.'
-        },
-        {
-          id: 'hayvon_mashq_katagi',
-          name: 'Hayvonlar Mashq / Davolash Katagi',
-          category: 'Amikin',
-          x: 15, z: 255,
-          cost: { wood: 40, stone: 25, gold: 30 },
-          stepCost: { wood: 14, stone: 10, gold: 10 },
-          maxLevel: 3,
-          propType: 'pet_care',
-          desc: 'Hamroh hayvonlarni davolash, mashq qilish va <=40% HP qo‘lga olish malakasini oshirish.'
-        },
-        {
-          id: 'omborxona',
-          name: 'Omborxona',
-          category: 'Ishlab chiqarish',
-          x: -255, z: -125,
-          cost: { wood: 35, stone: 25, gold: 20 },
-          stepCost: { wood: 14, stone: 10, gold: 8 },
-          maxLevel: 4,
-          propType: 'warehouse',
-          desc: 'Yog‘och, tosh, oltin va topshiriq chizmalarini tartibli saqlash ombori.'
-        },
-        {
-          id: 'qurol_ustaxonasi',
-          name: 'Qurol va Sovut Ustaxonasi',
-          category: 'Ishlab chiqarish',
-          x: 265, z: -115,
-          cost: { wood: 40, stone: 35, gold: 40 },
-          stepCost: { wood: 15, stone: 14, gold: 14 },
-          maxLevel: 3,
-          propType: 'smith',
-          desc: 'Bolta, qilich va sovutlarni charxlaydi — Q zarbasi va jang kuchini oshiradi.'
-        },
-        {
-          id: 'yogoch_tosh_ustaxonasi',
-          name: 'Yog‘och va Tosh Ustaxonasi',
-          category: 'Ishlab chiqarish',
-          x: -145, z: -245,
-          cost: { wood: 35, stone: 30, gold: 25 },
-          stepCost: { wood: 14, stone: 12, gold: 10 },
-          maxLevel: 4,
-          propType: 'lumber_quarry',
-          desc: 'Q tugmasi bilan yog‘och kesish va tosh maydalash samaradorligini oshiradi.'
-        },
-        {
-          id: 'kema_tersanasi',
-          name: 'Kema Tersanasi',
-          category: 'Dengiz',
-          x: 15, z: 395,
-          cost: { wood: 55, stone: 45, gold: 50 },
-          stepCost: { wood: 20, stone: 18, gold: 18 },
-          maxLevel: 4,
-          propType: 'shipyard',
-          desc: '4 bosqichli kemani rivojlantirish va ichki kayutalarni jihozlash markazi.'
-        }
+      const SHOP_ITEMS = [
+        { id: 'boots', name: 'Tezlik Etigi', cost: 150, desc: '+35 Tezlik', apply: p => { p.speed += 35; } },
+        { id: 'blade', name: 'Umid Qilichi', cost: 220, desc: '+28 Hujum', apply: p => { p.atk += 28; } },
+        { id: 'armor', name: 'Ritsar Sovuti', cost: 200, desc: '+280 Jon (HP)', apply: p => { p.maxHp += 280; p.hp += 280; } },
+        { id: 'crown', name: 'Afsona Toji', cost: 350, desc: '+45 Hujum, +180 HP', apply: p => { p.atk += 45; p.maxHp += 180; p.hp += 180; } }
       ];
 
-      const ANIMAL_SPECIES = [
-        { type: 'Tulki', emoji: '🦊', color: 0xea580c, accent: 0xfff7ed, maxHp: 90, atk: 12, speed: 9.5, habit: 'Chaqqon yuguruvchi' },
-        { type: 'Bo‘ri', emoji: '🐺', color: 0x64748b, accent: 0xcbd5e1, maxHp: 120, atk: 16, speed: 8.8, habit: 'To‘da ovchisi' },
-        { type: 'Burgut', emoji: '🦅', color: 0x78350f, accent: 0xfde68a, maxHp: 85, atk: 15, speed: 10.5, habit: 'Balanddan kuzatuvchi' },
-        { type: 'Ayiq', emoji: '🐻', color: 0x451a03, accent: 0x92400e, maxHp: 170, atk: 22, speed: 6.4, habit: 'Kuchli qo‘riqchi' },
-        { type: 'Qoplon', emoji: '🐆', color: 0xf59e0b, accent: 0x1e293b, maxHp: 115, atk: 19, speed: 10.2, habit: 'Yashirin hujumchi' }
-      ];
+      let selectedHeroId = 'alucard';
+      const canvas = document.getElementById('game-canvas');
+      const overlayCanvas = document.getElementById('overlay-canvas');
+      const ctx = overlayCanvas.getContext('2d');
 
-      const QUEST_POOL = [
-        { key: 'chop_wood', label: 'Q tugmasi bilan yog‘och kesish', target: 5, rewardWood: 30, rewardStone: 10, rewardGold: 15, blueprint: true },
-        { key: 'mine_stone', label: 'Q tugmasi bilan tosh/ma’dan qazish', target: 5, rewardWood: 15, rewardStone: 35, rewardGold: 20, blueprint: true },
-        { key: 'build_step', label: 'Binoni qurish yoki darajasini oshirish', target: 2, rewardWood: 40, rewardStone: 35, rewardGold: 30, blueprint: true },
-        { key: 'rescue_boat', label: 'Dengizdagi qayiqdan odam qutqarish', target: 1, rewardWood: 35, rewardStone: 25, rewardGold: 45, blueprint: true },
-        { key: 'defeat_enemy', label: 'Dushman guruhini yengish / qo‘shish', target: 2, rewardWood: 30, rewardStone: 30, rewardGold: 50, blueprint: true },
-        { key: 'tame_animal', label: '<=40% HP hayvonni bo‘ysundirish', target: 1, rewardWood: 45, rewardStone: 30, rewardGold: 45, blueprint: true },
-        { key: 'upgrade_ship', label: 'Kema yoki kayutani rivojlantirish', target: 1, rewardWood: 50, rewardStone: 45, rewardGold: 60, blueprint: true }
-      ];
-
-      // =========================================================================
-      // 2. GAME STATE
-      // =========================================================================
-      const state = {
-        started: false,
-        mode: 'foot', // 'foot' | 'ship'
-        currentIslandId: 'uzbekistan',
-        waypoint: null, // { x, z, name }
-        resources: {
-          wood: 140,
-          stone: 120,
-          gold: 160,
-          blueprints: 1
-        },
-        population: 14,
-        troops: 5,
-        shipStage: 1, // 1..4
-        cabins: {
-          captain: { name: 'Kapitan kayutasi', level: 1, desc: 'Dengiz navigatsiyasi, xarita va 10 orol razvedkasi.' },
-          armory: { name: 'Qurol xonasi', level: 1, desc: 'Zambaraklar, bolta va qalqonlarni kuchaytirish.' },
-          cargo: { name: 'Ombor', level: 1, desc: 'Resurslar, qutqarilgan aholi va o‘ljalar saqlanadi.' },
-          crew: { name: 'Hamrohlar / Ekipaj xonasi', level: 1, desc: 'Ekipaj, qo‘shin va bo‘ysundirilgan hayvonlar dam oladi.' }
-        },
-        buildings: {},
-        paths: [],
-        tamedAnimals: [],
-        quests: [],
-        questBatchIndex: 0,
-        lastAutoPopTime: 0,
-        lastTroopGrowTime: 0
-      };
-
-      // Initialize building runtime state
-      BUILDING_DEFS.forEach((def, idx) => {
-        state.buildings[def.id] = {
-          ...def,
-          // Start with Bosh Qal'a & Aholi Uylari partially built so player immediately sees live progression
-          progress: idx === 0 ? 100 : (idx === 2 ? 60 : 20), // 0..100
-          level: idx === 0 ? 1 : (idx === 2 ? 1 : 0), // 0 = foundation/frame, >=1 = built
-          meshGroup: null,
-          propGroup: null,
-          labelSprite: null
-        };
-      });
-
-      function getSettlementStage() {
-        const totalLevels = Object.values(state.buildings).reduce((acc, b) => acc + b.level, 0);
-        if (totalLevels >= 22 || state.population >= 45) return 'Shahar';
-        if (totalLevels >= 10 || state.population >= 24) return 'Shaharcha';
-        return 'Qishloq';
-      }
-
-      // =========================================================================
-      // 3. UI & TOAST HELPERS
-      // =========================================================================
-      function showToast(msg, colorHex) {
-        const container = document.getElementById('toast-container');
-        if (!container) return;
-        const el = document.createElement('div');
-        el.className = 'toast-item';
-        el.textContent = msg;
-        if (colorHex) el.style.borderColor = colorHex;
-        container.appendChild(el);
-        setTimeout(() => {
-          el.style.opacity = '0';
-          el.style.transform = 'translateY(-6px)';
-          el.style.transition = 'all 0.25s ease';
-          setTimeout(() => el.remove(), 260);
-        }, 2400);
-      }
-
-      function updateHUD() {
-        const woodEl = document.getElementById('hud-wood');
-        const stoneEl = document.getElementById('hud-stone');
-        const goldEl = document.getElementById('hud-gold');
-        const islandEl = document.getElementById('hud-island');
-        const stageEl = document.getElementById('hud-stage');
-        const popEl = document.getElementById('hud-pop');
-        const troopsEl = document.getElementById('hud-troops');
-        const shipEl = document.getElementById('hud-ship');
-        const petsEl = document.getElementById('hud-pets');
-        const bpEl = document.getElementById('hud-blueprints');
-        const modeEl = document.getElementById('hud-mode-label');
-        const qCountEl = document.getElementById('hud-quest-count');
-
-        if (woodEl) woodEl.textContent = Math.floor(state.resources.wood);
-        if (stoneEl) stoneEl.textContent = Math.floor(state.resources.stone);
-        if (goldEl) goldEl.textContent = Math.floor(state.resources.gold);
-
-        const isl = ISLAND_SPECS.find(i => i.id === state.currentIslandId);
-        if (islandEl) islandEl.textContent = isl ? isl.name : 'Ochiq Dengiz';
-        if (stageEl) stageEl.textContent = getSettlementStage();
-        if (popEl) popEl.textContent = state.population;
-        if (troopsEl) troopsEl.textContent = state.troops;
-        if (shipEl) shipEl.textContent = `${state.shipStage}-bosqich`;
-        if (petsEl) petsEl.textContent = state.tamedAnimals.length;
-        if (bpEl) bpEl.textContent = state.resources.blueprints;
-        if (modeEl) modeEl.textContent = state.mode === 'ship' ? 'Kema (Dengiz)' : 'Piyoda';
-        if (qCountEl) qCountEl.textContent = state.quests.filter(q => q.remaining > 0).length;
-      }
-
-      // =========================================================================
-      // 4. DAILY QUESTS SYSTEM (LIVE DECREMENT, BLUEPRINTS & AUTO-REFRESH)
-      // =========================================================================
-      function generateQuestBatch() {
-        const batchIdx = state.questBatchIndex++;
-        const chosen = [];
-        for (let i = 0; i < 4; i++) {
-          const tpl = QUEST_POOL[(batchIdx * 2 + i) % QUEST_POOL.length];
-          const scale = 1 + Math.floor(batchIdx / 3);
-          const target = Math.max(1, tpl.target * (tpl.target > 1 ? scale : 1));
-          chosen.push({
-            id: `q_${batchIdx}_${i}_${Math.random().toString(36).slice(2, 6)}`,
-            key: tpl.key,
-            label: tpl.label,
-            target,
-            remaining: target,
-            rewardWood: tpl.rewardWood * scale,
-            rewardStone: tpl.rewardStone * scale,
-            rewardGold: tpl.rewardGold * scale,
-            blueprint: tpl.blueprint,
-            claimed: false
-          });
-        }
-        state.quests = chosen;
-        updateHUD();
-        if (!document.getElementById('quests-modal').classList.contains('hidden')) {
-          renderQuestsModal();
-        }
-      }
-
-      function recordQuestProgress(key, amount = 1) {
-        let anyChanged = false;
-        for (const q of state.quests) {
-          if (q.key === key && q.remaining > 0) {
-            q.remaining = Math.max(0, q.remaining - amount);
-            anyChanged = true;
-            if (q.remaining === 0 && !q.claimed) {
-              q.claimed = true;
-              state.resources.wood += q.rewardWood;
-              state.resources.stone += q.rewardStone;
-              state.resources.gold += q.rewardGold;
-              if (q.blueprint) {
-                state.resources.blueprints += 1;
-              }
-              showToast(
-                `🏆 Topshiriq bajarildi! +${q.rewardWood}🪵 +${q.rewardStone}🪨 +${q.rewardGold}🪙` +
-                (q.blueprint ? ' +1 Chizma📐' : ''),
-                '#2dd4bf'
-              );
-            }
-          }
-        }
-
-        if (anyChanged) {
-          updateHUD();
-          if (!document.getElementById('quests-modal').classList.contains('hidden')) {
-            renderQuestsModal();
-          }
-          // Auto-refresh automatically once all quests in current batch are completed
-          if (state.quests.length > 0 && state.quests.every(q => q.remaining === 0)) {
-            showToast('🔄 Barcha kunlik topshiriqlar tugadi — yangi topshiriqlar ochildi!', '#f59e0b');
-            generateQuestBatch();
-          }
-        }
-      }
-
-      function renderQuestsModal() {
-        const body = document.getElementById('quests-body');
-        if (!body) return;
-        body.innerHTML = '';
-        state.quests.forEach(q => {
-          const done = q.remaining === 0;
-          const card = document.createElement('div');
-          card.className = `p-3 rounded-xl border flex flex-wrap items-center justify-between gap-2 ${
-            done ? 'bg-emerald-950/35 border-emerald-500/40' : 'bg-slate-900/75 border-slate-700/70'
-          }`;
-          card.innerHTML = `
-            <div class="space-y-0.5">
-              <div class="font-bold text-slate-100">${q.label}</div>
-              <div class="text-[11px] text-slate-400">
-                Mukofot: +${q.rewardWood}🪵 +${q.rewardStone}🪨 +${q.rewardGold}🪙
-                ${q.blueprint ? '• <span class="text-amber-300 font-semibold">+1 Bino Chizmasi</span>' : ''}
-              </div>
-            </div>
-            <div class="flex items-center gap-2">
-              <span class="px-3 py-1 rounded-full font-extrabold text-xs ${
-                done ? 'bg-emerald-500/20 text-emerald-300' : 'bg-amber-500/20 text-amber-300'
-              }">
-                ${done ? 'Bajarildi ✓' : `Qoldi: ${q.remaining} / ${q.target}`}
-              </span>
-            </div>
-          `;
-          body.appendChild(card);
-        });
-      }
-
-      // =========================================================================
-      // 5. THREE.JS SCENE, LIGHTING, OCEAN & 10 COUNTRY-SILHOUETTE ISLANDS
-      // =========================================================================
-      let scene, camera, renderer, clock;
-      let oceanMesh, skyMesh;
-      let playerGroup, playerRig, shipGroup, shipCabinsGroup;
-      const islandMeshes = [];
-      const treeNodes = [];
-      const rockNodes = [];
-      const pathMeshes = [];
-      const squadUnits = [];
-      const rescueBoats = [];
-      const enemyUnits = [];
-      const wildAnimals = [];
-      const companionMeshes = [];
-
-      // Camera spherical orbit state
-      const camState = {
+      // Camera mouse orbit & zoom state
+      const camCtrl = {
         yaw: 0,
-        pitch: 0.68,
-        distance: 28,
+        pitch: 0.72,
+        distance: 720,
         dragging: false,
         lastX: 0,
         lastY: 0
       };
 
-      const keysDown = new Set();
-
-      function createLabelSprite(text, bgColor = 'rgba(8,18,32,0.82)', textColor = '#f8fafc') {
-        const canvas = document.createElement('canvas');
-        canvas.width = 256;
-        canvas.height = 64;
-        const ctx = canvas.getContext('2d');
-        ctx.fillStyle = bgColor;
-        ctx.beginPath();
-        ctx.roundRect(12, 10, 232, 44, 16);
-        ctx.fill();
-        ctx.strokeStyle = 'rgba(245,158,11,0.55)';
-        ctx.lineWidth = 3;
-        ctx.stroke();
-        ctx.fillStyle = textColor;
-        ctx.font = 'bold 22px Inter, sans-serif';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(text, 128, 32);
-
-        const tex = new THREE.CanvasTexture(canvas);
-        const mat = new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false });
-        const sprite = new THREE.Sprite(mat);
-        sprite.scale.set(22, 5.5, 1);
-        return sprite;
-      }
-
-      function buildSilhouetteShape(points, radius) {
-        const shape = new THREE.Shape();
-        points.forEach(([px, py], idx) => {
-          const x = px * radius;
-          const y = py * radius;
-          if (idx === 0) shape.moveTo(x, y);
-          else shape.lineTo(x, y);
-        });
-        shape.closePath();
-        return shape;
-      }
-
-      function getIslandAt(x, z) {
-        for (const isl of ISLAND_SPECS) {
-          const dx = x - isl.x;
-          const dz = z - isl.z;
-          if (Math.hypot(dx, dz) <= isl.radius * 1.05) {
-            return isl;
-          }
+      function resizeCanvas() {
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        overlayCanvas.width = w;
+        overlayCanvas.height = h;
+        if (renderer && camera) {
+          camera.aspect = w / h;
+          camera.updateProjectionMatrix();
+          renderer.setSize(w, h);
         }
-        return null;
       }
 
-      function getTerrainHeight(x, z) {
-        const isl = getIslandAt(x, z);
-        if (!isl) return 0;
-        const dist = Math.hypot(x - isl.x, z - isl.z);
-        const norm = Math.max(0, 1 - dist / (isl.radius * 1.05));
-        const gentleWave = Math.sin(x * 0.015) * Math.cos(z * 0.015) * 1.4;
-        return Math.max(0.4, norm * 7.5 + gentleWave * norm);
-      }
+      // =====================================================================
+      // 2. THREE.JS 3D SCENE, LIGHTING, ARENA & MESH FACTORIES
+      // =====================================================================
+      let scene, camera, renderer;
+      let arenaGroup;
+      let meshMap = new Map();
+      let effectMeshes = [];
 
-      function initThreeScene() {
-        const canvas = document.getElementById('game-canvas');
+      function initThree() {
         scene = new THREE.Scene();
-        scene.background = new THREE.Color(0x0b2239);
-        scene.fog = new THREE.FogExp2(0x133554, 0.00011);
+        scene.background = new THREE.Color(0x102826);
+        scene.fog = new THREE.FogExp2(0x13302b, 0.00042);
 
-        camera = new THREE.PerspectiveCamera(55, window.innerWidth / window.innerHeight, 0.5, 16000);
+        camera = new THREE.PerspectiveCamera(46, window.innerWidth / window.innerHeight, 10, 5200);
+        camera.position.set(400, 620, 2600);
+
         renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
         renderer.setSize(window.innerWidth, window.innerHeight);
         renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
         renderer.shadowMap.enabled = true;
         renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = 1.18;
+        renderer.outputEncoding = THREE.sRGBEncoding;
 
-        clock = new THREE.Clock();
+        // 3-nuqtali tabiiy yoritish (Osmon, Quyosh, Kontur nuri)
+        const hemi = new THREE.HemisphereLight(0xdbeafe, 0x1b4332, 0.85);
+        scene.add(hemi);
 
-        // Lights
-        const hemiLight = new THREE.HemisphereLight(0xbae6fd, 0x1e3a2f, 0.95);
-        scene.add(hemiLight);
+        const dirLight = new THREE.DirectionalLight(0xfff6d6, 1.45);
+        dirLight.position.set(950, 1550, 1150);
+        dirLight.castShadow = true;
+        dirLight.shadow.mapSize.width = 2048;
+        dirLight.shadow.mapSize.height = 2048;
+        dirLight.shadow.bias = -0.0005;
+        dirLight.shadow.camera.near = 200;
+        dirLight.shadow.camera.far = 3800;
+        const d = 1550;
+        dirLight.shadow.camera.left = -d;
+        dirLight.shadow.camera.right = d;
+        dirLight.shadow.camera.top = d;
+        dirLight.shadow.camera.bottom = -d;
+        scene.add(dirLight);
 
-        const sunLight = new THREE.DirectionalLight(0xfffbeb, 1.35);
-        sunLight.position.set(320, 480, 260);
-        sunLight.castShadow = true;
-        sunLight.shadow.mapSize.width = 2048;
-        sunLight.shadow.mapSize.height = 2048;
-        sunLight.shadow.camera.near = 20;
-        sunLight.shadow.camera.far = 1600;
-        const d = 520;
-        sunLight.shadow.camera.left = -d;
-        sunLight.shadow.camera.right = d;
-        sunLight.shadow.camera.top = d;
-        sunLight.shadow.camera.bottom = -d;
-        scene.add(sunLight);
+        // Sovuq kontur nuri (Rim light) — qahramon va minoralarni ajratib turadi
+        const rimLight = new THREE.DirectionalLight(0x38bdf8, 0.45);
+        rimLight.position.set(-1000, 650, -900);
+        scene.add(rimLight);
 
-        // Vast Ocean (WORLD_RADIUS = 7200)
-        const oceanGeo = new THREE.CircleGeometry(WORLD_RADIUS * 1.25, 96);
-        oceanGeo.rotateX(-Math.PI / 2);
-        const oceanMat = new THREE.MeshStandardMaterial({
-          color: 0x0c4a6e,
-          roughness: 0.25,
-          metalness: 0.55
-        });
-        oceanMesh = new THREE.Mesh(oceanGeo, oceanMat);
-        oceanMesh.receiveShadow = true;
-        scene.add(oceanMesh);
+        arenaGroup = new THREE.Group();
+        scene.add(arenaGroup);
 
-        // Outer boundary ring indicator
-        const ringGeo = new THREE.RingGeometry(WORLD_RADIUS - 35, WORLD_RADIUS, 128);
-        ringGeo.rotateX(-Math.PI / 2);
-        const ringMat = new THREE.MeshBasicMaterial({
-          color: 0x38bdf8,
-          side: THREE.DoubleSide,
-          transparent: true,
-          opacity: 0.35
-        });
-        const ringMesh = new THREE.Mesh(ringGeo, ringMat);
-        ringMesh.position.y = 0.2;
-        scene.add(ringMesh);
-
-        // Build all 10 country-silhouette islands
-        ISLAND_SPECS.forEach(isl => {
-          const group = new THREE.Group();
-          group.position.set(isl.x, 0, isl.z);
-
-          const shape = buildSilhouetteShape(isl.silhouette, isl.radius);
-          const extrudeGeo = new THREE.ExtrudeGeometry(shape, {
-            depth: 7,
-            bevelEnabled: true,
-            bevelSegments: 2,
-            steps: 1,
-            bevelSize: 18,
-            bevelThickness: 3
-          });
-          extrudeGeo.rotateX(Math.PI / 2);
-
-          const islMat = new THREE.MeshStandardMaterial({
-            color: isl.color,
-            roughness: 0.85,
-            metalness: 0.05
-          });
-          const landMesh = new THREE.Mesh(extrudeGeo, islMat);
-          landMesh.position.y = 6.5;
-          landMesh.receiveShadow = true;
-          landMesh.castShadow = true;
-          group.add(landMesh);
-
-          // Sandy shoreline rim
-          const beachShape = buildSilhouetteShape(isl.silhouette, isl.radius * 1.04);
-          const beachGeo = new THREE.ShapeGeometry(beachShape);
-          beachGeo.rotateX(-Math.PI / 2);
-          const beachMat = new THREE.MeshStandardMaterial({
-            color: 0xd6b87c,
-            roughness: 0.92
-          });
-          const beachMesh = new THREE.Mesh(beachGeo, beachMat);
-          beachMesh.position.y = 0.25;
-          beachMesh.receiveShadow = true;
-          group.add(beachMesh);
-
-          const label = createLabelSprite(isl.name, 'rgba(7,18,32,0.85)', isl.isBase ? '#fbbf24' : '#e2e8f0');
-          label.position.set(0, 26, 0);
-          label.scale.set(isl.isBase ? 48 : 38, isl.isBase ? 12 : 9.5, 1);
-          group.add(label);
-
-          scene.add(group);
-          islandMeshes.push({ spec: isl, group, label });
-        });
-
-        // Populate resources (trees & rocks), buildings, paths, squad, ship, rescues, enemies & animals
-        populateEnvironmentResources();
-        buildAllBaseBuildings();
-        rebuildResourcePaths();
-        createPlayerAndSquad();
-        createFourStageShip();
-        spawnSeaAndWildEncounters();
+        build3DArena();
       }
 
-      // =========================================================================
-      // 6. ARTICULATED CHARACTER RIG (MUSCULAR VIKING, LEGS, STRIDE & IDLE)
-      // =========================================================================
-      function createHumanRig(options = {}) {
-        const {
-          shirtColor = 0x1d4ed8,
-          pantsColor = 0x3f2e21,
-          skinColor = 0xf1c29b,
-          scale = 1.0,
-          isViking = false,
-          isEnemy = false
-        } = options;
+      // Protsedural Canvas teksturalar (o't, tosh yo'lak va suv)
+      function createProceduralTexture(type) {
+        const c = document.createElement('canvas');
+        c.width = 256;
+        c.height = 256;
+        const g = c.getContext('2d');
 
-        const root = new THREE.Group();
-        root.scale.setScalar(scale);
-
-        const skinMat = new THREE.MeshStandardMaterial({ color: skinColor, roughness: 0.65 });
-        const shirtMat = new THREE.MeshStandardMaterial({ color: shirtColor, roughness: 0.6 });
-        const pantsMat = new THREE.MeshStandardMaterial({ color: pantsColor, roughness: 0.75 });
-        const metalMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.75, roughness: 0.3 });
-
-        // Torso (muscular chest for Viking)
-        const torsoGeo = isViking
-          ? new THREE.CylinderGeometry(0.68, 0.52, 1.65, 10)
-          : new THREE.CylinderGeometry(0.55, 0.45, 1.5, 8);
-        const torso = new THREE.Mesh(torsoGeo, shirtMat);
-        torso.position.y = 2.05;
-        torso.castShadow = true;
-        root.add(torso);
-
-        if (isViking) {
-          // Shoulder pauldrons
-          const pauldronGeo = new THREE.SphereGeometry(0.36, 8, 8);
-          const leftP = new THREE.Mesh(pauldronGeo, metalMat);
-          leftP.position.set(-0.78, 2.72, 0);
-          const rightP = new THREE.Mesh(pauldronGeo, metalMat);
-          rightP.position.set(0.78, 2.72, 0);
-          root.add(leftP, rightP);
+        if (type === 'grass') {
+          g.fillStyle = '#1b5e34';
+          g.fillRect(0, 0, 256, 256);
+          for (let i = 0; i < 1600; i++) {
+            const x = Math.random() * 256;
+            const y = Math.random() * 256;
+            const r = 1 + Math.random() * 2.5;
+            g.fillStyle = i % 3 === 0 ? '#23703f' : (i % 3 === 1 ? '#144d2a' : '#2d824b');
+            g.fillRect(x, y, r, r * 2);
+          }
+        } else if (type === 'stone') {
+          g.fillStyle = '#9f9b86';
+          g.fillRect(0, 0, 256, 256);
+          g.strokeStyle = 'rgba(70,66,54,0.35)';
+          g.lineWidth = 2;
+          for (let y = 0; y < 256; y += 32) {
+            for (let x = 0; x < 256; x += 64) {
+              const ox = (y / 32) % 2 === 0 ? 0 : 32;
+              g.fillStyle = ((x + y) % 128 === 0) ? '#aba792' : '#94907c';
+              g.fillRect(x + ox, y, 62, 30);
+              g.strokeRect(x + ox, y, 62, 30);
+            }
+          }
+        } else if (type === 'water') {
+          const grad = g.createLinearGradient(0, 0, 256, 256);
+          grad.addColorStop(0, '#0284c7');
+          grad.addColorStop(0.5, '#0369a1');
+          grad.addColorStop(1, '#0ea5e9');
+          g.fillStyle = grad;
+          g.fillRect(0, 0, 256, 256);
+          g.strokeStyle = 'rgba(224,242,254,0.28)';
+          g.lineWidth = 2;
+          for (let i = 0; i < 40; i++) {
+            const x = Math.random() * 256;
+            const y = Math.random() * 256;
+            g.beginPath();
+            g.moveTo(x, y);
+            g.lineTo(x + 28, y + 6);
+            g.stroke();
+          }
         }
 
-        // Head
-        const head = new THREE.Mesh(new THREE.SphereGeometry(0.46, 12, 12), skinMat);
-        head.position.y = 3.35;
-        head.castShadow = true;
-        root.add(head);
+        const tex = new THREE.CanvasTexture(c);
+        tex.wrapS = THREE.RepeatWrapping;
+        tex.wrapT = THREE.RepeatWrapping;
+        return tex;
+      }
 
-        if (isViking || isEnemy) {
-          // Horned/crested helmet
-          const helm = new THREE.Mesh(new THREE.SphereGeometry(0.5, 12, 10, 0, Math.PI * 2, 0, Math.PI * 0.6), metalMat);
-          helm.position.y = 3.42;
-          root.add(helm);
-        }
+      function build3DArena() {
+        const grassTex = createProceduralTexture('grass');
+        grassTex.repeat.set(16, 16);
+        const groundGeo = new THREE.PlaneGeometry(MAP_SIZE, MAP_SIZE);
+        groundGeo.rotateX(-Math.PI / 2);
+        const groundMat = new THREE.MeshStandardMaterial({
+          map: grassTex,
+          roughness: 0.9,
+          metalness: 0.04
+        });
+        const ground = new THREE.Mesh(groundGeo, groundMat);
+        ground.position.set(MAP_SIZE / 2, 0, MAP_SIZE / 2);
+        ground.receiveShadow = true;
+        arenaGroup.add(ground);
 
-        // Left & Right Arms
-        const armGeo = new THREE.CylinderGeometry(0.18, 0.15, 1.25, 8);
-        const leftArmPivot = new THREE.Group();
-        leftArmPivot.position.set(-0.72, 2.65, 0);
-        const leftArm = new THREE.Mesh(armGeo, skinMat);
-        leftArm.position.y = -0.55;
-        leftArm.castShadow = true;
-        leftArmPivot.add(leftArm);
-        root.add(leftArmPivot);
+        const stoneTex = createProceduralTexture('stone');
+        stoneTex.repeat.set(12, 2);
+        const laneMat = new THREE.MeshStandardMaterial({
+          map: stoneTex,
+          roughness: 0.82,
+          metalness: 0.08
+        });
+        const borderMat = new THREE.MeshStandardMaterial({ color: 0x6b6857, roughness: 0.92 });
+        const addLaneStrip = (x1, z1, x2, z2, width) => {
+          const dx = x2 - x1;
+          const dz = z2 - z1;
+          const len = Math.hypot(dx, dz);
+          const geo = new THREE.BoxGeometry(len, 2.5, width);
+          const mesh = new THREE.Mesh(geo, laneMat);
+          mesh.position.set((x1 + x2) / 2, 1.4, (z1 + z2) / 2);
+          mesh.rotation.y = -Math.atan2(dz, dx);
+          mesh.receiveShadow = true;
+          arenaGroup.add(mesh);
 
-        const rightArmPivot = new THREE.Group();
-        rightArmPivot.position.set(0.72, 2.65, 0);
-        const rightArm = new THREE.Mesh(armGeo, skinMat);
-        rightArm.position.y = -0.55;
-        rightArm.castShadow = true;
-        rightArmPivot.add(rightArm);
+          // Yo'lak chetidagi tosh bordyur
+          const bGeo = new THREE.BoxGeometry(len, 3.2, width + 14);
+          const border = new THREE.Mesh(bGeo, borderMat);
+          border.position.set((x1 + x2) / 2, 0.8, (z1 + z2) / 2);
+          border.rotation.y = -Math.atan2(dz, dx);
+          border.receiveShadow = true;
+          arenaGroup.add(border);
+        };
+        addLaneStrip(260, MAP_SIZE - 260, 260, 260, 145);
+        addLaneStrip(260, 260, MAP_SIZE - 260, 260, 145);
+        addLaneStrip(260, MAP_SIZE - 260, MAP_SIZE - 260, MAP_SIZE - 260, 145);
+        addLaneStrip(MAP_SIZE - 260, MAP_SIZE - 260, MAP_SIZE - 260, 260, 145);
+        addLaneStrip(260, MAP_SIZE - 260, MAP_SIZE - 260, 260, 155);
 
-        if (isViking || isEnemy) {
-          // Axe / weapon in right hand
-          const handle = new THREE.Mesh(
-            new THREE.CylinderGeometry(0.06, 0.06, 1.5, 6),
-            new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.8 })
+        const waterTex = createProceduralTexture('water');
+        waterTex.repeat.set(14, 2);
+        const riverMat = new THREE.MeshStandardMaterial({
+          map: waterTex,
+          roughness: 0.14,
+          metalness: 0.72,
+          transparent: true,
+          opacity: 0.88
+        });
+        const riverLen = Math.hypot(MAP_SIZE - 360, MAP_SIZE - 360);
+        const river = new THREE.Mesh(new THREE.BoxGeometry(riverLen, 1.6, 134), riverMat);
+        river.position.set(MAP_SIZE / 2, 0.9, MAP_SIZE / 2);
+        river.rotation.y = -Math.PI / 4;
+        arenaGroup.add(river);
+
+        const bluePad = new THREE.Mesh(
+          new THREE.CylinderGeometry(205, 228, 7, 36),
+          new THREE.MeshStandardMaterial({ color: 0x1e40af, roughness: 0.45, metalness: 0.42 })
+        );
+        bluePad.position.set(260, 3.5, MAP_SIZE - 260);
+        bluePad.receiveShadow = true;
+        arenaGroup.add(bluePad);
+
+        const redPad = new THREE.Mesh(
+          new THREE.CylinderGeometry(205, 228, 7, 36),
+          new THREE.MeshStandardMaterial({ color: 0x991b1b, roughness: 0.45, metalness: 0.42 })
+        );
+        redPad.position.set(MAP_SIZE - 260, 3.5, 260);
+        redPad.receiveShadow = true;
+        arenaGroup.add(redPad);
+
+        const trunkMat = new THREE.MeshStandardMaterial({ color: 0x5c3618, roughness: 0.92 });
+        const leafMat1 = new THREE.MeshStandardMaterial({ color: 0x14532d, roughness: 0.8 });
+        const leafMat2 = new THREE.MeshStandardMaterial({ color: 0x166534, roughness: 0.78 });
+        const treeCoords = [
+          [620, 620], [740, 520], [520, 760], [1680, 1780], [1780, 1650], [1560, 1850],
+          [750, 1280], [920, 1480], [1480, 920], [1680, 1080], [1180, 620], [620, 1180]
+        ];
+        treeCoords.forEach(([tx, tz]) => {
+          const tGroup = new THREE.Group();
+          tGroup.position.set(tx, 0, tz);
+          const trunk = new THREE.Mesh(new THREE.CylinderGeometry(8, 13, 50, 8), trunkMat);
+          trunk.position.y = 25;
+          trunk.castShadow = true;
+          const foliageLow = new THREE.Mesh(new THREE.ConeGeometry(42, 62, 8), leafMat1);
+          foliageLow.position.y = 60;
+          foliageLow.castShadow = true;
+          const foliageHigh = new THREE.Mesh(new THREE.ConeGeometry(30, 52, 8), leafMat2);
+          foliageHigh.position.y = 92;
+          foliageHigh.castShadow = true;
+          tGroup.add(trunk, foliageLow, foliageHigh);
+          arenaGroup.add(tGroup);
+        });
+      }
+
+      function createHeroMesh(hero) {
+        const g = new THREE.Group();
+        const bodyColor = new THREE.Color(hero.color);
+        const capeColor = new THREE.Color(hero.capeColor || hero.color);
+        const armorColor = new THREE.Color(hero.armorColor || 0xe2e8f0);
+
+        const bodyMat = new THREE.MeshStandardMaterial({ color: bodyColor, roughness: 0.38, metalness: 0.35 });
+        const capeMat = new THREE.MeshStandardMaterial({ color: capeColor, roughness: 0.65, side: THREE.DoubleSide });
+        const armorMat = new THREE.MeshStandardMaterial({ color: armorColor, roughness: 0.28, metalness: 0.72 });
+        const skinMat = new THREE.MeshStandardMaterial({ color: 0xf1c27d, roughness: 0.6 });
+        const darkMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.7 });
+        const goldMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, metalness: 0.8, roughness: 0.25 });
+
+        if (hero.templateId === 'miya') {
+          // === MIYA: Chaqqon mergan, uzun binafsha soch, o‘qdon va yarimoy kamon ===
+          const legGeo = new THREE.CylinderGeometry(3.8, 3.0, 22, 10);
+          const leftLeg = new THREE.Mesh(legGeo, darkMat);
+          leftLeg.position.set(-5.2, 11, 0);
+          leftLeg.castShadow = true;
+          const rightLeg = new THREE.Mesh(legGeo, darkMat);
+          rightLeg.position.set(5.2, 11, 0);
+          rightLeg.castShadow = true;
+          g.add(leftLeg, rightLeg);
+
+          const skirt = new THREE.Mesh(new THREE.ConeGeometry(13.5, 16, 12), capeMat);
+          skirt.position.y = 22;
+          skirt.castShadow = true;
+          g.add(skirt);
+
+          const torso = new THREE.Mesh(new THREE.CylinderGeometry(10.5, 7.8, 22, 12), bodyMat);
+          torso.position.y = 33;
+          torso.castShadow = true;
+          g.add(torso);
+
+          // O‘qdon (Quiver) orqada
+          const quiver = new THREE.Mesh(new THREE.CylinderGeometry(3.2, 2.8, 22, 8), darkMat);
+          quiver.position.set(-6, 39, -9);
+          quiver.rotation.z = 0.35;
+          g.add(quiver);
+
+          const head = new THREE.Mesh(new THREE.SphereGeometry(8.8, 14, 14), skinMat);
+          head.position.y = 52;
+          head.castShadow = true;
+          g.add(head);
+
+          // Uzun binafsha soch va bosh bezagi
+          const hairTop = new THREE.Mesh(
+            new THREE.SphereGeometry(9.6, 14, 12, 0, Math.PI * 2, 0, Math.PI * 0.65),
+            new THREE.MeshStandardMaterial({ color: 0xc084fc, roughness: 0.45 })
           );
-          handle.rotation.x = Math.PI / 2;
-          handle.position.set(0, -1.05, 0.45);
-          const blade = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.55, 0.45), metalMat);
-          blade.position.set(0, -1.05, 1.05);
-          rightArmPivot.add(handle, blade);
-        }
-        root.add(rightArmPivot);
-
-        // Clearly Articulated Left & Right Legs (hip pivot -> thigh -> shin -> boot)
-        function buildLeg(xOffset) {
-          const hipPivot = new THREE.Group();
-          hipPivot.position.set(xOffset, 1.3, 0);
-
-          const thigh = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.18, 0.68, 8), pantsMat);
-          thigh.position.y = -0.34;
-          thigh.castShadow = true;
-          hipPivot.add(thigh);
-
-          const kneePivot = new THREE.Group();
-          kneePivot.position.y = -0.66;
-
-          const shin = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.14, 0.64, 8), pantsMat);
-          shin.position.y = -0.32;
-          shin.castShadow = true;
-          kneePivot.add(shin);
-
-          const boot = new THREE.Mesh(
-            new THREE.BoxGeometry(0.34, 0.24, 0.62),
-            new THREE.MeshStandardMaterial({ color: 0x291d14, roughness: 0.85 })
+          hairTop.position.set(0, 53.2, -1);
+          const hairTail = new THREE.Mesh(
+            new THREE.ConeGeometry(7.2, 26, 8),
+            new THREE.MeshStandardMaterial({ color: 0xc084fc, roughness: 0.45 })
           );
-          boot.position.set(0, -0.62, 0.12);
-          boot.castShadow = true;
-          kneePivot.add(boot);
+          hairTail.position.set(0, 39, -8.5);
+          hairTail.rotation.x = 0.28;
+          const tiara = new THREE.Mesh(new THREE.TorusGeometry(6.8, 1.1, 6, 14, Math.PI), armorMat);
+          tiara.position.set(0, 58, 3);
+          g.add(hairTop, hairTail, tiara);
 
-          hipPivot.add(kneePivot);
-          root.add(hipPivot);
-          return { hipPivot, kneePivot };
+          // Yarimoy kamon
+          const bow = new THREE.Mesh(
+            new THREE.TorusGeometry(16, 1.8, 8, 20, Math.PI),
+            new THREE.MeshStandardMaterial({ color: 0xe9d5ff, emissive: 0x7e22ce, emissiveIntensity: 0.45 })
+          );
+          bow.position.set(15, 35, 13);
+          bow.rotation.y = Math.PI / 2;
+          const bowString = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.45, 0.45, 32, 6),
+            new THREE.MeshBasicMaterial({ color: 0x38bdf8 })
+          );
+          bowString.position.set(15, 35, 13);
+          g.add(bow, bowString);
+        } else if (hero.templateId === 'eudora') {
+          // === EUDORA: Sehrgar ridosi, uchli sehrli toj/shlyapa va chaqmoq asosi ===
+          const robe = new THREE.Mesh(new THREE.ConeGeometry(15.5, 42, 14), capeMat);
+          robe.position.y = 21;
+          robe.castShadow = true;
+          g.add(robe);
+
+          const sash = new THREE.Mesh(new THREE.CylinderGeometry(10.5, 11.5, 6, 12), goldMat);
+          sash.position.y = 29;
+          g.add(sash);
+
+          const torso = new THREE.Mesh(new THREE.CylinderGeometry(10.5, 9.2, 18, 12), bodyMat);
+          torso.position.y = 38;
+          torso.castShadow = true;
+          g.add(torso);
+
+          const head = new THREE.Mesh(new THREE.SphereGeometry(8.6, 14, 14), skinMat);
+          head.position.y = 53;
+          head.castShadow = true;
+          g.add(head);
+
+          // Sehrgar toji / shlyapasi
+          const hatBrim = new THREE.Mesh(new THREE.CylinderGeometry(14, 14, 1.6, 16), capeMat);
+          hatBrim.position.y = 59;
+          const hatCone = new THREE.Mesh(new THREE.ConeGeometry(8.8, 17, 12), capeMat);
+          hatCone.position.y = 67.5;
+          const hatBand = new THREE.Mesh(new THREE.CylinderGeometry(8.9, 9.2, 2.2, 14), goldMat);
+          hatBand.position.y = 60.2;
+          g.add(hatBrim, hatCone, hatBand);
+
+          // Chaqmoq asosi (Staff)
+          const staff = new THREE.Mesh(new THREE.CylinderGeometry(1.7, 1.7, 50, 8), goldMat);
+          staff.position.set(16.5, 36, 11);
+          staff.rotation.x = 0.16;
+          const orb = new THREE.Mesh(
+            new THREE.OctahedronGeometry(6.2, 0),
+            new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0ea5e9, emissiveIntensity: 0.95 })
+          );
+          orb.position.set(16.5, 61, 15);
+          g.add(staff, orb);
+        } else {
+          // === ALUCARD: Keng yelkali jangchi, zirhli sovut, qizil plash va ulkan qilich ===
+          const legGeo = new THREE.CylinderGeometry(4.9, 4.0, 22, 10);
+          const leftLeg = new THREE.Mesh(legGeo, darkMat);
+          leftLeg.position.set(-6.8, 11, 0);
+          leftLeg.castShadow = true;
+          const rightLeg = new THREE.Mesh(legGeo, darkMat);
+          rightLeg.position.set(6.8, 11, 0);
+          rightLeg.castShadow = true;
+          g.add(leftLeg, rightLeg);
+
+          const torso = new THREE.Mesh(new THREE.CylinderGeometry(14.5, 10.5, 27, 12), bodyMat);
+          torso.position.y = 32;
+          torso.castShadow = true;
+          g.add(torso);
+
+          const pauldronGeo = new THREE.SphereGeometry(7.8, 10, 10);
+          const leftShoulder = new THREE.Mesh(pauldronGeo, armorMat);
+          leftShoulder.position.set(-16.5, 42, 0);
+          const rightShoulder = new THREE.Mesh(pauldronGeo, armorMat);
+          rightShoulder.position.set(16.5, 42, 0);
+          g.add(leftShoulder, rightShoulder);
+
+          const cape = new THREE.Mesh(new THREE.PlaneGeometry(24, 34), capeMat);
+          cape.position.set(0, 30, -10.5);
+          cape.rotation.x = 0.24;
+          cape.castShadow = true;
+          g.add(cape);
+
+          const head = new THREE.Mesh(new THREE.SphereGeometry(9.6, 14, 14), skinMat);
+          head.position.y = 54;
+          head.castShadow = true;
+          g.add(head);
+
+          // Oq-kumush tikanli soch
+          const hair = new THREE.Mesh(
+            new THREE.SphereGeometry(10.6, 14, 12, 0, Math.PI * 2, 0, Math.PI * 0.62),
+            armorMat
+          );
+          hair.position.set(0, 55.5, -1.2);
+          hair.rotation.x = -0.25;
+          g.add(hair);
+
+          // Ulkan qilich (Greatsword)
+          const blade = new THREE.Mesh(new THREE.BoxGeometry(4.0, 44, 8.5), armorMat);
+          blade.position.set(18, 40, 15);
+          blade.rotation.x = 0.62;
+          blade.castShadow = true;
+          const guard = new THREE.Mesh(new THREE.BoxGeometry(4.4, 3.6, 16), goldMat);
+          guard.position.set(18, 25, 6.5);
+          g.add(blade, guard);
         }
 
-        const leftLeg = buildLeg(-0.3);
-        const rightLeg = buildLeg(0.3);
+        const ring = new THREE.Mesh(
+          new THREE.RingGeometry(23, 29, 28),
+          new THREE.MeshBasicMaterial({ color: hero.isPlayer ? 0xfacc15 : bodyColor, side: THREE.DoubleSide })
+        );
+        ring.rotation.x = -Math.PI / 2;
+        ring.position.y = 2.2;
+        g.add(ring);
 
+        return g;
+      }
+
+      function createMinionMesh(m) {
+        const col = m.team === 'blue' ? 0x3b82f6 : 0xf43f5e;
+        const mesh = new THREE.Mesh(
+          new THREE.ConeGeometry(11, 26, 6),
+          new THREE.MeshStandardMaterial({ color: col, roughness: 0.5 })
+        );
+        mesh.position.y = 13;
+        mesh.castShadow = true;
+        return mesh;
+      }
+
+      function createTowerMesh(t) {
+        const g = new THREE.Group();
+        const col = t.team === 'blue' ? 0x2563eb : 0xdc2626;
+        const stoneMat = new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.85 });
+        const crystalMat = new THREE.MeshStandardMaterial({
+          color: col,
+          emissive: col,
+          emissiveIntensity: 0.55,
+          roughness: 0.2,
+          metalness: 0.6
+        });
+
+        const base = new THREE.Mesh(
+          new THREE.CylinderGeometry(t.radius * 0.85, t.radius, t.isNexus ? 54 : 68, 8),
+          stoneMat
+        );
+        base.position.y = t.isNexus ? 27 : 34;
+        base.castShadow = true;
+        base.receiveShadow = true;
+        g.add(base);
+
+        const crystal = new THREE.Mesh(
+          new THREE.OctahedronGeometry(t.isNexus ? 34 : 20, 0),
+          crystalMat
+        );
+        crystal.position.y = t.isNexus ? 88 : 84;
+        crystal.castShadow = true;
+        g.add(crystal);
+        g.userData.crystal = crystal;
+
+        return g;
+      }
+
+      function sync3DEntities() {
+        const activeIds = new Set();
+
+        const syncItem = (id, x, z, yOffset, rotY, creator) => {
+          activeIds.add(id);
+          let m = meshMap.get(id);
+          if (!m) {
+            m = creator();
+            meshMap.set(id, m);
+            scene.add(m);
+          }
+          m.position.set(x, yOffset, z);
+          if (rotY !== null) m.rotation.y = rotY;
+          return m;
+        };
+
+        state.towers.forEach(t => {
+          if (t.dead) return;
+          const m = syncItem(t.id, t.x, t.y, 0, null, () => createTowerMesh(t));
+          if (m.userData.crystal) {
+            m.userData.crystal.rotation.y += 0.025;
+          }
+        });
+
+        state.heroes.forEach(h => {
+          if (h.dead) return;
+          syncItem(h.id, h.x, h.y, 0, -h.facing + Math.PI / 2, () => createHeroMesh(h));
+        });
+
+        state.minions.forEach((mn, idx) => {
+          if (mn.dead) return;
+          const mid = mn._uid || (mn._uid = `mn_${Math.random().toString(36).slice(2, 9)}_${idx}`);
+          syncItem(mid, mn.x, mn.y, 13, null, () => createMinionMesh(mn));
+        });
+
+        state.projectiles.forEach((pr, idx) => {
+          const pid = pr._uid || (pr._uid = `pr_${Math.random().toString(36).slice(2, 9)}_${idx}`);
+          syncItem(pid, pr.x, pr.y, 26, null, () => {
+            const orb = new THREE.Mesh(
+              new THREE.SphereGeometry(pr.radius * 1.25, 10, 10),
+              new THREE.MeshBasicMaterial({ color: pr.color })
+            );
+            return orb;
+          });
+        });
+
+        for (const [id, mesh] of meshMap.entries()) {
+          if (!activeIds.has(id)) {
+            scene.remove(mesh);
+            meshMap.delete(id);
+          }
+        }
+
+        effectMeshes.forEach(em => scene.remove(em));
+        effectMeshes = [];
+        state.effects.forEach(ef => {
+          const alpha = Math.max(0, ef.life / ef.maxLife);
+          const ringGeo = new THREE.RingGeometry(ef.maxRadius * 0.65, ef.maxRadius * (1.0 - alpha * 0.3), 24);
+          ringGeo.rotateX(-Math.PI / 2);
+          const ringMat = new THREE.MeshBasicMaterial({
+            color: ef.color,
+            transparent: true,
+            opacity: alpha * 0.75,
+            side: THREE.DoubleSide
+          });
+          const ring = new THREE.Mesh(ringGeo, ringMat);
+          ring.position.set(ef.x, 8, ef.y);
+          scene.add(ring);
+          effectMeshes.push(ring);
+        });
+      }
+
+      function projectToScreen(x, y, z) {
+        const v = new THREE.Vector3(x, y, z);
+        v.project(camera);
         return {
-          root,
-          leftLeg,
-          rightLeg,
-          leftArmPivot,
-          rightArmPivot,
-          swingTimer: 0
+          x: (v.x * 0.5 + 0.5) * overlayCanvas.width,
+          y: (-v.y * 0.5 + 0.5) * overlayCanvas.height,
+          visible: v.z >= -1 && v.z <= 1
         };
       }
 
-      function animateHumanRig(rig, isMoving, speedRatio, dt, attackAnim = 0) {
-        if (!rig) return;
-        if (isMoving) {
-          rig.swingTimer += dt * (6.5 + speedRatio * 5.5);
-          const s = Math.sin(rig.swingTimer);
-          const c = Math.cos(rig.swingTimer);
+      initThree();
+      window.addEventListener('resize', resizeCanvas);
+      resizeCanvas();
 
-          rig.leftLeg.hipPivot.rotation.x = s * 0.72;
-          rig.leftLeg.kneePivot.rotation.x = Math.max(0, -c) * 0.65;
+      // =====================================================================
+      // 3. GAME STATE & INIT ARENA
+      // =====================================================================
+      let state = {
+        running: false,
+        ended: false,
+        time: 0,
+        waveTimer: 2,
+        blueKills: 0,
+        redKills: 0,
+        heroes: [],
+        minions: [],
+        towers: [],
+        projectiles: [],
+        effects: [],
+        player: null,
+        camX: 0,
+        camY: 0
+      };
 
-          rig.rightLeg.hipPivot.rotation.x = -s * 0.72;
-          rig.rightLeg.kneePivot.rotation.x = Math.max(0, c) * 0.65;
+      const keys = new Set();
+      let joyVec = { x: 0, y: 0 };
 
-          rig.leftArmPivot.rotation.x = -s * 0.45;
-          rig.rightArmPivot.rotation.x = s * 0.45;
-          rig.root.position.y = Math.abs(s) * 0.12;
-        } else {
-          // Smooth return to steady planted stance when idle
-          rig.leftLeg.hipPivot.rotation.x *= 0.82;
-          rig.leftLeg.kneePivot.rotation.x *= 0.82;
-          rig.rightLeg.hipPivot.rotation.x *= 0.82;
-          rig.rightLeg.kneePivot.rotation.x *= 0.82;
-          rig.leftArmPivot.rotation.x *= 0.82;
-          rig.root.position.y *= 0.82;
-        }
-
-        if (attackAnim > 0) {
-          rig.rightArmPivot.rotation.x = -1.35 * Math.sin(attackAnim * Math.PI);
-        } else if (!isMoving) {
-          rig.rightArmPivot.rotation.x *= 0.82;
-        }
-      }
-
-      // =========================================================================
-      // 7. ARCHITECTURAL BUILDINGS, MANUAL CONSTRUCTION & EXPANDING PATHS
-      // =========================================================================
-      function createArchitecturalBuildingMesh(bState) {
-        const group = new THREE.Group();
-        group.position.set(bState.x, getTerrainHeight(bState.x, bState.z), bState.z);
-
-        const woodMat = new THREE.MeshStandardMaterial({ color: 0x6b3e1e, roughness: 0.8 });
-        const trimMat = new THREE.MeshStandardMaterial({ color: 0x9a5b2b, roughness: 0.75 });
-        const stoneMat = new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.88 });
-        const roofMat = new THREE.MeshStandardMaterial({
-          color: bState.propType === 'keep' ? 0xb91c1c : (bState.propType === 'hall' ? 0x0f766e : 0x7c2d12),
-          roughness: 0.72
-        });
-
-        const lvlScale = 1 + Math.max(0, bState.level - 1) * 0.14;
-        const buildRatio = Math.max(0.15, bState.progress / 100);
-
-        // Stone plinth & timber posts (visible even at foundation/frame stage)
-        const plinth = new THREE.Mesh(new THREE.BoxGeometry(15 * lvlScale, 1.2, 13 * lvlScale), stoneMat);
-        plinth.position.y = 0.6;
-        plinth.receiveShadow = true;
-        group.add(plinth);
-
-        const corners = [
-          [-6.5, -5.5], [6.5, -5.5], [-6.5, 5.5], [6.5, 5.5]
-        ];
-        corners.forEach(([cx, cz]) => {
-          const post = new THREE.Mesh(
-            new THREE.CylinderGeometry(0.32, 0.36, 7.5 * buildRatio * lvlScale, 8),
-            woodMat
-          );
-          post.position.set(cx * lvlScale, 1.2 + (3.75 * buildRatio * lvlScale), cz * lvlScale);
-          post.castShadow = true;
-          group.add(post);
-        });
-
-        if (bState.level >= 1 || bState.progress >= 45) {
-          // Main timber/stone walls
-          const wallHeight = 6.2 * buildRatio * lvlScale;
-          const walls = new THREE.Mesh(
-            new THREE.BoxGeometry(13.2 * lvlScale, wallHeight, 11.2 * lvlScale),
-            bState.propType === 'tower' ? stoneMat : trimMat
-          );
-          walls.position.y = 1.2 + wallHeight / 2;
-          walls.castShadow = true;
-          walls.receiveShadow = true;
-          group.add(walls);
-
-          // Front porch & door frame
-          const porchDeck = new THREE.Mesh(new THREE.BoxGeometry(6.2 * lvlScale, 0.5, 3.2 * lvlScale), woodMat);
-          porchDeck.position.set(0, 0.8, (5.6 + 1.4) * lvlScale);
-          group.add(porchDeck);
-
-          const door = new THREE.Mesh(
-            new THREE.BoxGeometry(2.1, 3.4 * lvlScale, 0.4),
-            new THREE.MeshStandardMaterial({ color: 0x3b1f0e, roughness: 0.85 })
-          );
-          door.position.set(0, 1.2 + 1.7 * lvlScale, 5.65 * lvlScale);
-          group.add(door);
-
-          // Windows with glowing warm frames
-          const winMat = new THREE.MeshStandardMaterial({
-            color: 0xfde68a,
-            emissive: 0xf59e0b,
-            emissiveIntensity: 0.35
-          });
-          [-4.2, 4.2].forEach(wx => {
-            const win = new THREE.Mesh(new THREE.BoxGeometry(1.5, 1.4, 0.35), winMat);
-            win.position.set(wx * lvlScale, 3.8 * lvlScale, 5.65 * lvlScale);
-            group.add(win);
-          });
-
-          // Sloped pitched roof (two-sided prism)
-          if (bState.progress >= 75 || bState.level >= 1) {
-            const roofGeo = new THREE.ConeGeometry(10.8 * lvlScale, 5.2 * lvlScale, 4);
-            roofGeo.rotateY(Math.PI / 4);
-            roofGeo.scale(1.1, 0.72, 1.25);
-            const roof = new THREE.Mesh(roofGeo, roofMat);
-            roof.position.y = 1.2 + wallHeight + 1.8 * lvlScale;
-            roof.castShadow = true;
-            group.add(roof);
-          }
-        }
-
-        // Functional props unique to building type
-        const propGroup = new THREE.Group();
-        if (bState.propType === 'smith' || bState.propType === 'lumber_quarry') {
-          const anvil = new THREE.Mesh(new THREE.BoxGeometry(2.2, 1.4, 1.2), stoneMat);
-          anvil.position.set(8.5 * lvlScale, 0.7, 3.5 * lvlScale);
-          propGroup.add(anvil);
-        } else if (bState.propType === 'warehouse') {
-          for (let i = 0; i < 3; i++) {
-            const crate = new THREE.Mesh(new THREE.BoxGeometry(2.2, 2.2, 2.2), woodMat);
-            crate.position.set((7.5 + i * 2.5) * lvlScale, 1.1, -2.5 * lvlScale);
-            propGroup.add(crate);
-          }
-        } else if (bState.propType === 'pet_nest' || bState.propType === 'pet_care') {
-          const pen = new THREE.Mesh(
-            new THREE.BoxGeometry(6, 1.4, 6),
-            new THREE.MeshStandardMaterial({ color: 0xd97706, wireframe: true })
-          );
-          pen.position.set(-8.5 * lvlScale, 0.7, 4 * lvlScale);
-          propGroup.add(pen);
-        } else if (bState.propType === 'keep') {
-          const banner = new THREE.Mesh(
-            new THREE.BoxGeometry(0.3, 3.6, 2.2),
-            new THREE.MeshStandardMaterial({ color: 0xf59e0b })
-          );
-          banner.position.set(0, 13.5 * lvlScale, 0);
-          propGroup.add(banner);
-        }
-        group.add(propGroup);
-
-        // Extra cottages when Aholi Uylari multiplies
-        if (bState.propType === 'houses' && bState.level >= 2) {
-          for (let c = 1; c < Math.min(4, bState.level); c++) {
-            const subHouse = new THREE.Group();
-            const angle = c * 1.15;
-            subHouse.position.set(Math.cos(angle) * 26, 0, Math.sin(angle) * 26);
-            subHouse.position.y = getTerrainHeight(bState.x + subHouse.position.x, bState.z + subHouse.position.z) - group.position.y;
-            const box = new THREE.Mesh(new THREE.BoxGeometry(8.5, 4.5, 7.5), trimMat);
-            box.position.y = 2.25;
-            box.castShadow = true;
-            const subRoof = new THREE.Mesh(new THREE.ConeGeometry(6.8, 3.4, 4), roofMat);
-            subRoof.rotation.y = Math.PI / 4;
-            subRoof.position.y = 6.1;
-            subHouse.add(box, subRoof);
-            group.add(subHouse);
-          }
-        }
-
-        const statusText = bState.level === 0
-          ? `${bState.name} (${bState.progress}%)`
-          : `${bState.name} Lv.${bState.level}`;
-        const label = createLabelSprite(statusText);
-        label.position.set(0, 14.5 * lvlScale, 0);
-        label.scale.set(24, 6, 1);
-        group.add(label);
-
-        return group;
-      }
-
-      function buildAllBaseBuildings() {
-        Object.values(state.buildings).forEach(bState => {
-          if (bState.meshGroup) {
-            scene.remove(bState.meshGroup);
-          }
-          const meshGroup = createArchitecturalBuildingMesh(bState);
-          bState.meshGroup = meshGroup;
-          scene.add(meshGroup);
+      function renderHeroSelect() {
+        const grid = document.getElementById('hero-grid');
+        grid.innerHTML = '';
+        HERO_TEMPLATES.forEach(h => {
+          const active = h.id === selectedHeroId;
+          const card = document.createElement('button');
+          card.type = 'button';
+          card.className = `text-left p-3.5 rounded-xl border-2 transition cursor-pointer ${
+            active
+              ? 'border-amber-400 bg-slate-800/95 shadow-lg shadow-amber-500/20'
+              : 'border-slate-700/80 bg-slate-900/70 hover:border-slate-500'
+          }`;
+          card.innerHTML = `
+            <div class="relative mb-2 rounded-lg overflow-hidden border border-slate-700/80 bg-slate-950">
+              <img src="${h.portrait}" alt="${h.name}" class="w-full h-24 object-cover block" />
+              <span class="absolute top-1.5 right-1.5 text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-950/80 text-sky-300 border border-sky-400/30">${h.role}</span>
+            </div>
+            <div class="font-black text-base text-slate-100 flex items-center gap-1.5">
+              <span>${h.emoji}</span>
+              <span>${h.name}</span>
+            </div>
+            <div class="text-[11px] text-slate-400 mt-0.5">${h.desc}</div>
+            <div class="mt-2 flex items-center gap-2 text-[10px] font-bold text-amber-300">
+              <span>❤️ ${h.hp}</span>
+              <span>⚔️ ${h.atk}</span>
+              <span>📏 ${h.range}</span>
+            </div>
+          `;
+          card.onclick = () => {
+            selectedHeroId = h.id;
+            renderHeroSelect();
+          };
+          grid.appendChild(card);
         });
       }
+      renderHeroSelect();
 
-      function rebuildResourcePaths() {
-        pathMeshes.forEach(m => scene.remove(m));
-        pathMeshes.length = 0;
+      function createTower(team, lane, x, y, isNexus = false) {
+        return {
+          id: `${team}_${lane}_${Math.round(x)}_${Math.round(y)}`,
+          team,
+          lane,
+          x,
+          y,
+          radius: isNexus ? 54 : 34,
+          hp: isNexus ? 2600 : 1200,
+          maxHp: isNexus ? 2600 : 1200,
+          range: isNexus ? 280 : 240,
+          atk: isNexus ? 95 : 75,
+          atkCd: 0,
+          isNexus,
+          dead: false
+        };
+      }
 
-        // Paths expand smoothly as resources and settlement level grow
-        const totalRes = state.resources.wood + state.resources.stone + state.resources.gold;
-        const levelSum = Object.values(state.buildings).reduce((s, b) => s + b.level, 0);
-        const pathFactor = Math.min(1, 0.35 + levelSum * 0.04 + totalRes / 1200);
+      function createHero(template, team, lane, x, y, isPlayer = false) {
+        return {
+          id: isPlayer ? 'player' : `${team}_${template.id}_${lane}`,
+          name: isPlayer ? template.name : `${template.name} (AI)`,
+          templateId: template.id,
+          emoji: template.emoji,
+          color: team === 'blue' ? (isPlayer ? template.color : '#2563eb') : '#ef4444',
+          capeColor: template.capeColor,
+          armorColor: template.armorColor,
+          weaponType: template.weaponType,
+          team,
+          lane,
+          x,
+          y,
+          vx: 0,
+          vy: 0,
+          facing: team === 'blue' ? -Math.PI / 4 : (3 * Math.PI) / 4,
+          radius: 22,
+          hp: template.hp,
+          maxHp: template.hp,
+          atk: template.atk,
+          speed: template.speed,
+          range: template.range,
+          atkCd: 0,
+          cds: [0, 0, 0],
+          maxCds: [4.5, 7.0, 14.0],
+          level: 1,
+          xp: 0,
+          gold: 100,
+          kills: 0,
+          deaths: 0,
+          assists: 0,
+          dead: false,
+          respawnTimer: 0,
+          invisibleTimer: 0,
+          isPlayer
+        };
+      }
 
-        const pathMat = new THREE.MeshStandardMaterial({
-          color: 0xc29b61,
-          roughness: 0.92
-        });
+      function startGame() {
+        state = {
+          running: true,
+          ended: false,
+          time: 0,
+          waveTimer: 1.5,
+          blueKills: 0,
+          redKills: 0,
+          heroes: [],
+          minions: [],
+          towers: [],
+          projectiles: [],
+          effects: [],
+          player: null,
+          camX: 0,
+          camY: 0
+        };
 
-        const hub = { x: 0, z: 0 };
-        BUILDING_DEFS.forEach(def => {
-          const bState = state.buildings[def.id];
-          if (bState.level === 0 && bState.progress < 40) return;
+        camCtrl.yaw = 0;
+        camCtrl.pitch = 0.72;
+        camCtrl.distance = 720;
 
-          const steps = Math.max(4, Math.floor(14 * pathFactor));
-          for (let i = 1; i <= steps; i++) {
-            const t = (i / steps) * pathFactor;
-            const px = hub.x + (def.x - hub.x) * t;
-            const pz = hub.z + (def.z - hub.z) * t;
-            const py = getTerrainHeight(px, pz) + 0.16;
+        state.towers.push(
+          createTower('blue', 'base', 260, MAP_SIZE - 260, true),
+          createTower('blue', 'top', 240, 1080),
+          createTower('blue', 'mid', 800, MAP_SIZE - 800),
+          createTower('blue', 'bot', 1320, MAP_SIZE - 240),
 
-            const seg = new THREE.Mesh(new THREE.BoxGeometry(5.2, 0.24, 5.2), pathMat);
-            seg.position.set(px, py, pz);
-            seg.receiveShadow = true;
-            scene.add(seg);
-            pathMeshes.push(seg);
+          createTower('red', 'base', MAP_SIZE - 260, 260, true),
+          createTower('red', 'top', 1080, 240),
+          createTower('red', 'mid', MAP_SIZE - 800, 800),
+          createTower('red', 'bot', MAP_SIZE - 240, 1320)
+        );
+
+        const playerTpl = HERO_TEMPLATES.find(h => h.id === selectedHeroId) || HERO_TEMPLATES[0];
+        const player = createHero(playerTpl, 'blue', 'mid', 380, MAP_SIZE - 380, true);
+        state.player = player;
+        state.heroes.push(player);
+
+        state.heroes.push(
+          createHero(HERO_TEMPLATES[1], 'blue', 'top', 310, MAP_SIZE - 520, false),
+          createHero(HERO_TEMPLATES[2], 'blue', 'bot', 520, MAP_SIZE - 310, false)
+        );
+
+        state.heroes.push(
+          createHero(HERO_TEMPLATES[0], 'red', 'mid', MAP_SIZE - 390, 390, false),
+          createHero(HERO_TEMPLATES[1], 'red', 'top', MAP_SIZE - 540, 310, false),
+          createHero(HERO_TEMPLATES[2], 'red', 'bot', MAP_SIZE - 310, 540, false)
+        );
+
+        document.getElementById('start-overlay').classList.add('hidden');
+        document.getElementById('end-overlay').classList.add('hidden');
+        document.getElementById('end-overlay').classList.remove('flex');
+        document.getElementById('top-hud').classList.remove('hidden');
+        document.getElementById('top-hud').classList.add('flex');
+        document.getElementById('skills-hud').classList.remove('hidden');
+        document.getElementById('skills-hud').classList.add('flex');
+        if ('ontouchstart' in window || navigator.maxTouchPoints > 0 || window.innerWidth <= 900) {
+          document.getElementById('joystick-zone').style.display = 'flex';
+        }
+        updateHud();
+        spawnMinionWave();
+      }
+
+      function spawnMinionWave() {
+        const lanes = ['top', 'mid', 'bot'];
+        lanes.forEach(lane => {
+          for (let i = 0; i < 2; i++) {
+            const offset = i * 42;
+            state.minions.push({
+              team: 'blue',
+              lane,
+              x: lane === 'top' ? 250 : 320 + offset,
+              y: lane === 'bot' ? MAP_SIZE - 250 : MAP_SIZE - 320 - offset,
+              radius: 13,
+              hp: 210,
+              maxHp: 210,
+              atk: 16,
+              speed: 110,
+              range: 65,
+              atkCd: 0,
+              dead: false
+            });
+            state.minions.push({
+              team: 'red',
+              lane,
+              x: lane === 'bot' ? MAP_SIZE - 250 : MAP_SIZE - 320 - offset,
+              y: lane === 'top' ? 250 : 320 + offset,
+              radius: 13,
+              hp: 210,
+              maxHp: 210,
+              atk: 16,
+              speed: 110,
+              range: 65,
+              atkCd: 0,
+              dead: false
+            });
           }
         });
       }
 
-      function constructOrUpgradeBuilding(buildingId) {
-        const b = state.buildings[buildingId];
-        if (!b) return;
+      function pushKillFeed(text, color = '#facc15') {
+        const feed = document.getElementById('kill-feed');
+        const el = document.createElement('div');
+        el.className = 'glass-hud rounded-lg px-2.5 py-1 text-[11px] font-bold';
+        el.style.color = color;
+        el.textContent = text;
+        feed.appendChild(el);
+        setTimeout(() => el.remove(), 3500);
+      }
 
-        // Step-by-step manual construction tied to available wood/stone/gold
-        const stepWood = b.level === 0 ? Math.max(8, Math.round(b.cost.wood * 0.35)) : b.stepCost.wood;
-        const stepStone = b.level === 0 ? Math.max(6, Math.round(b.cost.stone * 0.35)) : b.stepCost.stone;
-        const stepGold = b.level === 0 ? Math.max(6, Math.round(b.cost.gold * 0.35)) : b.stepCost.gold;
+      // =====================================================================
+      // 4. COMBAT, SKILLS & DAMAGE
+      // =====================================================================
+      function addEffect(x, y, radius, color, life = 0.28) {
+        state.effects.push({ x, y, radius, maxRadius: radius, color, life, maxLife: life });
+      }
 
-        const missing = [];
-        if (state.resources.wood < stepWood) missing.push(`${stepWood - Math.floor(state.resources.wood)}🪵`);
-        if (state.resources.stone < stepStone) missing.push(`${stepStone - Math.floor(state.resources.stone)}🪨`);
-        if (state.resources.gold < stepGold) missing.push(`${stepGold - Math.floor(state.resources.gold)}🪙`);
+      function getEnemiesOf(team) {
+        return {
+          heroes: state.heroes.filter(h => h.team !== team && !h.dead && h.invisibleTimer <= 0),
+          minions: state.minions.filter(m => m.team !== team && !m.dead),
+          towers: state.towers.filter(t => t.team !== team && !t.dead)
+        };
+      }
 
-        if (missing.length > 0) {
-          showToast(`Resurs yetishmayapti: ${missing.join(' ')}`, '#f43f5e');
-          return;
-        }
+      function findNearestEnemy(x, y, range, team) {
+        const e = getEnemiesOf(team);
+        let best = null;
+        let bestDist = range;
+        const scan = (arr, type) => {
+          for (const unit of arr) {
+            const d = Math.hypot(unit.x - x, unit.y - y) - (unit.radius || 0);
+            if (d <= bestDist) {
+              bestDist = d;
+              best = { unit, type, dist: d };
+            }
+          }
+        };
+        scan(e.heroes, 'hero');
+        scan(e.minions, 'minion');
+        scan(e.towers, 'tower');
+        return best;
+      }
 
-        if (b.level >= b.maxLevel && b.progress >= 100) {
-          showToast(`${b.name} maksimal darajada!`, '#2dd4bf');
-          return;
-        }
+      function dealDamage(attacker, target, amount) {
+        if (!target || target.dead) return;
+        target.hp -= amount;
+        if (target.hp <= 0) {
+          target.hp = 0;
+          target.dead = true;
 
-        state.resources.wood -= stepWood;
-        state.resources.stone -= stepStone;
-        state.resources.gold -= stepGold;
-
-        if (b.level === 0) {
-          b.progress = Math.min(100, b.progress + 40);
-          if (b.progress >= 100) {
-            b.level = 1;
-            b.progress = 100;
-            showToast(`🏗️ ${b.name} qurib bitkazildi (1-bosqich)!`, '#2dd4bf');
+          if (target.isNexus !== undefined) {
+            addEffect(target.x, target.y, target.radius * 2.2, '#f59e0b', 0.6);
+            pushKillFeed(`🏰 ${target.team === 'blue' ? 'Ko‘k' : 'Qizil'} ${target.isNexus ? 'BAZA' : 'Minora'} yakson qilindi!`, '#fbbf24');
+            if (attacker && attacker.isPlayer) attacker.gold += 180;
+            if (target.isNexus) {
+              endGame(target.team === 'red');
+            }
+          } else if (target.name) {
+            target.deaths += 1;
+            target.respawnTimer = 6.0;
+            if (target.team === 'red') state.blueKills += 1;
+            else state.redKills += 1;
+            if (attacker && attacker.name) {
+              attacker.kills += 1;
+              attacker.gold += 150;
+              gainXp(attacker, 120);
+            }
+            addEffect(target.x, target.y, 65, '#ef4444', 0.45);
+            pushKillFeed(`⚔️ ${attacker ? attacker.name : 'Minora'} → ${target.name}`, target.team === 'red' ? '#38bdf8' : '#fb7185');
           } else {
-            showToast(`🔨 ${b.name} qurilmoqda: ${b.progress}%`, '#fbbf24');
-          }
-        } else {
-          b.level += 1;
-          b.progress = 100;
-          if (b.propType === 'houses') {
-            state.population += 5;
-          } else if (b.propType === 'barracks') {
-            state.troops += 3;
-            state.population += 3;
-          }
-          showToast(`⬆️ ${b.name} ${b.level}-darajaga ko‘tarildi!`, '#38bdf8');
-        }
-
-        buildAllBaseBuildings();
-        rebuildResourcePaths();
-        recordQuestProgress('build_step', 1);
-        updateHUD();
-        openContextMenuForBuilding(buildingId);
-      }
-
-      // =========================================================================
-      // 8. TREES, ROCKS, 'Q' GATHERING, PLAYER, FOLLOWING SQUAD & 4-STAGE SHIP
-      // =========================================================================
-      function populateEnvironmentResources() {
-        treeNodes.forEach(t => scene.remove(t.mesh));
-        rockNodes.forEach(r => scene.remove(r.mesh));
-        treeNodes.length = 0;
-        rockNodes.length = 0;
-
-        ISLAND_SPECS.forEach((isl, idx) => {
-          const treeCount = isl.isBase ? 26 : 16;
-          const rockCount = isl.isBase ? 18 : 12;
-
-          for (let i = 0; i < treeCount; i++) {
-            const angle = (i / treeCount) * Math.PI * 2 + idx * 0.4;
-            const dist = isl.isBase
-              ? 320 + ((i * 73) % (isl.radius * 0.55))
-              : 110 + ((i * 89) % (isl.radius * 0.65));
-            const tx = isl.x + Math.cos(angle) * dist;
-            const tz = isl.z + Math.sin(angle) * dist;
-            const ty = getTerrainHeight(tx, tz);
-
-            const treeGroup = new THREE.Group();
-            treeGroup.position.set(tx, ty, tz);
-
-            const trunk = new THREE.Mesh(
-              new THREE.CylinderGeometry(0.45, 0.7, 4.2, 7),
-              new THREE.MeshStandardMaterial({ color: 0x5c3618, roughness: 0.85 })
-            );
-            trunk.position.y = 2.1;
-            trunk.castShadow = true;
-
-            const foliage = new THREE.Mesh(
-              new THREE.ConeGeometry(2.8, 6.8, 7),
-              new THREE.MeshStandardMaterial({ color: idx % 2 === 0 ? 0x15803d : 0x166534, roughness: 0.78 })
-            );
-            foliage.position.y = 6.2;
-            foliage.castShadow = true;
-
-            treeGroup.add(trunk, foliage);
-            scene.add(treeGroup);
-            treeNodes.push({ mesh: treeGroup, x: tx, z: tz, hp: 3, maxHp: 3, islandId: isl.id });
-          }
-
-          for (let j = 0; j < rockCount; j++) {
-            const angle = (j / rockCount) * Math.PI * 2 + 0.8 + idx;
-            const dist = isl.isBase
-              ? 350 + ((j * 97) % (isl.radius * 0.52))
-              : 130 + ((j * 107) % (isl.radius * 0.62));
-            const rx = isl.x + Math.cos(angle) * dist;
-            const rz = isl.z + Math.sin(angle) * dist;
-            const ry = getTerrainHeight(rx, rz);
-
-            const rock = new THREE.Mesh(
-              new THREE.DodecahedronGeometry(2.3 + (j % 3) * 0.55, 0),
-              new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.9 })
-            );
-            rock.position.set(rx, ry + 1.4, rz);
-            rock.castShadow = true;
-            rock.receiveShadow = true;
-            scene.add(rock);
-            rockNodes.push({ mesh: rock, x: rx, z: rz, hp: 3, maxHp: 3, islandId: isl.id });
-          }
-        });
-      }
-
-      let playerAttackTimer = 0;
-
-      function createPlayerAndSquad() {
-        playerRig = createHumanRig({
-          shirtColor: 0x1e40af,
-          pantsColor: 0x3f2e21,
-          skinColor: 0xf1c29b,
-          scale: 1.15,
-          isViking: true
-        });
-        playerGroup = playerRig.root;
-        playerGroup.position.set(0, getTerrainHeight(0, 120), 120);
-        scene.add(playerGroup);
-
-        syncSquadFormation();
-      }
-
-      function syncSquadFormation() {
-        const desiredCount = Math.min(12, Math.max(3, Math.floor(state.troops / 2) + 2));
-        while (squadUnits.length < desiredCount) {
-          const rig = createHumanRig({
-            shirtColor: 0x0f766e,
-            pantsColor: 0x334155,
-            skinColor: 0xeab68c,
-            scale: 0.96,
-            isViking: false
-          });
-          rig.root.position.set(
-            playerGroup.position.x + (squadUnits.length + 1) * 3,
-            playerGroup.position.y,
-            playerGroup.position.z + 6
-          );
-          scene.add(rig.root);
-          squadUnits.push({
-            rig,
-            attackTimer: 0,
-            offsetIndex: squadUnits.length
-          });
-        }
-      }
-
-      function handleGatherActionQ() {
-        if (!state.started) return;
-        if (state.mode === 'ship') {
-          showToast('Kema ichida yoki qirg‘oqqa chiqib Q bilan daraxt/tosh oling!', '#38bdf8');
-          return;
-        }
-
-        playerAttackTimer = 0.45;
-        const px = playerGroup.position.x;
-        const pz = playerGroup.position.z;
-
-        const lumberLvl = state.buildings.yogoch_tosh_ustaxonasi ? state.buildings.yogoch_tosh_ustaxonasi.level : 0;
-        const smithLvl = state.buildings.qurol_ustaxonasi ? state.buildings.qurol_ustaxonasi.level : 0;
-        const bonus = 1 + lumberLvl * 0.35 + smithLvl * 0.2;
-
-        // Check nearest tree within 14 units
-        let nearestTree = null;
-        let minTreeDist = 14;
-        for (const t of treeNodes) {
-          const d = Math.hypot(t.x - px, t.z - pz);
-          if (d < minTreeDist) {
-            minTreeDist = d;
-            nearestTree = t;
-          }
-        }
-
-        // Check nearest rock within 14 units
-        let nearestRock = null;
-        let minRockDist = 14;
-        for (const r of rockNodes) {
-          const d = Math.hypot(r.x - px, r.z - pz);
-          if (d < minRockDist) {
-            minRockDist = d;
-            nearestRock = r;
-          }
-        }
-
-        if (nearestTree && (!nearestRock || minTreeDist <= minRockDist)) {
-          const gainedWood = Math.max(4, Math.round(6 * bonus));
-          state.resources.wood += gainedWood;
-          nearestTree.hp -= 1;
-          nearestTree.mesh.scale.setScalar(0.85 + (nearestTree.hp / nearestTree.maxHp) * 0.25);
-          if (nearestTree.hp <= 0) {
-            nearestTree.hp = nearestTree.maxHp;
-            nearestTree.mesh.scale.setScalar(1);
-          }
-          showToast(`🪵 +${gainedWood} yog‘och kesildi!`, '#4ade80');
-          recordQuestProgress('chop_wood', 1);
-          rebuildResourcePaths();
-          updateHUD();
-          return;
-        }
-
-        if (nearestRock) {
-          const gainedStone = Math.max(4, Math.round(6 * bonus));
-          const gainedGold = Math.random() < 0.45 ? Math.max(2, Math.round(3 * bonus)) : 0;
-          state.resources.stone += gainedStone;
-          state.resources.gold += gainedGold;
-          nearestRock.hp -= 1;
-          if (nearestRock.hp <= 0) {
-            nearestRock.hp = nearestRock.maxHp;
-          }
-          showToast(
-            `🪨 +${gainedStone} tosh qazildi` + (gainedGold > 0 ? ` +${gainedGold}🪙` : '!'),
-            '#94a3b8'
-          );
-          recordQuestProgress('mine_stone', 1);
-          rebuildResourcePaths();
-          updateHUD();
-          return;
-        }
-
-        showToast('Yaqin atrofda daraxt yoki tosh topilmadi — yaqinroq boring.', '#fbbf24');
-      }
-
-      // =========================================================================
-      // 9. 4-STAGE GROWING SHIP & ENTERABLE INTERIOR CABINS
-      // =========================================================================
-      function createFourStageShip() {
-        if (shipGroup) scene.remove(shipGroup);
-
-        shipGroup = new THREE.Group();
-        shipGroup.position.set(15, 0, 560);
-
-        const stage = state.shipStage;
-        const hullLen = 14 + stage * 4.5;
-        const hullWid = 5.5 + stage * 1.4;
-        const hullHeight = 2.6 + stage * 0.65;
-
-        const hullMat = new THREE.MeshStandardMaterial({ color: 0x5c3419, roughness: 0.78 });
-        const trimMat = new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.6 });
-        const sailMat = new THREE.MeshStandardMaterial({
-          color: stage >= 3 ? 0xfef3c7 : 0xe2e8f0,
-          side: THREE.DoubleSide,
-          roughness: 0.7
-        });
-
-        const hull = new THREE.Mesh(new THREE.BoxGeometry(hullWid, hullHeight, hullLen), hullMat);
-        hull.position.y = hullHeight * 0.45;
-        hull.castShadow = true;
-        shipGroup.add(hull);
-
-        const deck = new THREE.Mesh(new THREE.BoxGeometry(hullWid - 0.5, 0.35, hullLen - 0.6), trimMat);
-        deck.position.y = hullHeight * 0.92;
-        shipGroup.add(deck);
-
-        // Masts & sails scale with ship stage (1..4)
-        const mastCount = Math.min(4, stage);
-        for (let m = 0; m < mastCount; m++) {
-          const zPos = -hullLen * 0.25 + m * (hullLen * 0.22);
-          const mastH = 9 + stage * 2.2;
-          const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.3, mastH, 8), hullMat);
-          mast.position.set(0, hullHeight + mastH * 0.45, zPos);
-          mast.castShadow = true;
-          shipGroup.add(mast);
-
-          const sail = new THREE.Mesh(new THREE.PlaneGeometry(hullWid * 1.15, mastH * 0.58), sailMat);
-          sail.position.set(0, hullHeight + mastH * 0.52, zPos + 0.25);
-          sail.castShadow = true;
-          shipGroup.add(sail);
-        }
-
-        // Enterable Cabin Houses on Deck (visible & interactive via [E])
-        shipCabinsGroup = new THREE.Group();
-        const cabinDefs = [
-          { id: 'captain', label: 'Kapitan kayutasi [E]', x: 0, z: -hullLen * 0.32, color: 0x991b1b },
-          { id: 'armory', label: 'Qurol xonasi [E]', x: -hullWid * 0.22, z: 0, color: 0x1e3a8a },
-          { id: 'cargo', label: 'Ombor [E]', x: hullWid * 0.22, z: 0, color: 0x065f46 },
-          { id: 'crew', label: 'Hamrohlar xonasi [E]', x: 0, z: hullLen * 0.28, color: 0x78350f }
-        ];
-
-        cabinDefs.forEach(c => {
-          const cGroup = new THREE.Group();
-          cGroup.position.set(c.x, hullHeight * 0.95, c.z);
-
-          const box = new THREE.Mesh(
-            new THREE.BoxGeometry(2.6, 2.2, 2.8),
-            new THREE.MeshStandardMaterial({ color: c.color, roughness: 0.72 })
-          );
-          box.position.y = 1.1;
-          cGroup.add(box);
-
-          const roof = new THREE.Mesh(
-            new THREE.ConeGeometry(2.2, 1.3, 4),
-            new THREE.MeshStandardMaterial({ color: 0xf59e0b })
-          );
-          roof.rotation.y = Math.PI / 4;
-          roof.position.y = 2.8;
-          cGroup.add(roof);
-
-          const tag = createLabelSprite(c.label, 'rgba(15,23,42,0.88)', '#fde68a');
-          tag.position.set(0, 4.2, 0);
-          tag.scale.set(11, 2.8, 1);
-          cGroup.add(tag);
-
-          shipCabinsGroup.add(cGroup);
-        });
-
-        shipGroup.add(shipCabinsGroup);
-        scene.add(shipGroup);
-      }
-
-      // =========================================================================
-      // 10. RESCUE BOATS, ENEMIES (CAPTURE) & WILD ANIMALS (<=40% HP TAMING)
-      // =========================================================================
-      function spawnSeaAndWildEncounters() {
-        rescueBoats.forEach(b => scene.remove(b.mesh));
-        enemyUnits.forEach(e => scene.remove(e.rig.root));
-        wildAnimals.forEach(a => scene.remove(a.mesh));
-        rescueBoats.length = 0;
-        enemyUnits.length = 0;
-        wildAnimals.length = 0;
-
-        // Stranded boats at sea
-        const boatSpots = [
-          [750, 920], [-920, 880], [1550, -650], [-1680, 1250], [2100, 1450], [-2200, -1100]
-        ];
-        boatSpots.forEach(([bx, bz], idx) => {
-          const bGroup = new THREE.Group();
-          bGroup.position.set(bx, 0, bz);
-          const hull = new THREE.Mesh(
-            new THREE.BoxGeometry(4.2, 1.4, 8.5),
-            new THREE.MeshStandardMaterial({ color: 0x7c2d12, roughness: 0.85 })
-          );
-          hull.position.y = 0.4;
-          bGroup.add(hull);
-
-          const survivor = createHumanRig({ shirtColor: 0xfbbf24, scale: 0.85 });
-          survivor.root.position.set(0, 0.9, 0);
-          bGroup.add(survivor.root);
-
-          const tag = createLabelSprite(`Qutqaruv qayig‘i #${idx + 1} [E]`, 'rgba(12,74,110,0.9)', '#bae6fd');
-          tag.position.set(0, 5.2, 0);
-          tag.scale.set(14, 3.5, 1);
-          bGroup.add(tag);
-
-          scene.add(bGroup);
-          rescueBoats.push({ id: idx, x: bx, z: bz, mesh: bGroup, rescued: false });
-        });
-
-        // Enemy squads on islands & coastlines
-        ISLAND_SPECS.slice(1).forEach((isl, idx) => {
-          const ex = isl.x + Math.cos(idx) * (isl.radius * 0.45);
-          const ez = isl.z + Math.sin(idx) * (isl.radius * 0.45);
-          const rig = createHumanRig({
-            shirtColor: 0x991b1b,
-            pantsColor: 0x1e1b4b,
-            skinColor: 0xdba882,
-            scale: 1.05,
-            isEnemy: true
-          });
-          rig.root.position.set(ex, getTerrainHeight(ex, ez), ez);
-          const tag = createLabelSprite(`Dushman (${isl.name})`, 'rgba(127,29,29,0.9)', '#fecaca');
-          tag.position.set(0, 4.8, 0);
-          tag.scale.set(14, 3.5, 1);
-          rig.root.add(tag);
-
-          scene.add(rig.root);
-          enemyUnits.push({
-            id: `enemy_${idx}`,
-            name: `${isl.name} qo‘shini`,
-            rig,
-            x: ex,
-            z: ez,
-            hp: 100,
-            maxHp: 100,
-            attackTimer: 0
-          });
-        });
-
-        // Wild animals (Tulki, Bo'ri, Burgut, Ayiq, Qoplon) — tameable when HP <= 40%
-        ISLAND_SPECS.forEach((isl, idx) => {
-          const spec = ANIMAL_SPECIES[idx % ANIMAL_SPECIES.length];
-          const ax = isl.x + Math.cos(idx * 1.7 + 0.5) * (isl.radius * 0.35);
-          const az = isl.z + Math.sin(idx * 1.7 + 0.5) * (isl.radius * 0.35);
-
-          const animalGroup = new THREE.Group();
-          animalGroup.position.set(ax, getTerrainHeight(ax, az), az);
-
-          const body = new THREE.Mesh(
-            new THREE.BoxGeometry(1.6, 1.3, 2.8),
-            new THREE.MeshStandardMaterial({ color: spec.color, roughness: 0.75 })
-          );
-          body.position.y = 1.2;
-          body.castShadow = true;
-          animalGroup.add(body);
-
-          const head = new THREE.Mesh(
-            new THREE.BoxGeometry(1.2, 1.1, 1.3),
-            new THREE.MeshStandardMaterial({ color: spec.accent, roughness: 0.7 })
-          );
-          head.position.set(0, 1.7, 1.65);
-          animalGroup.add(head);
-
-          // 4 legs
-          const legOffsets = [[-0.55, 0.9], [0.55, 0.9], [-0.55, -0.9], [0.55, -0.9]];
-          legOffsets.forEach(([lx, lz]) => {
-            const leg = new THREE.Mesh(
-              new THREE.CylinderGeometry(0.18, 0.14, 1.0, 6),
-              new THREE.MeshStandardMaterial({ color: spec.color })
-            );
-            leg.position.set(lx, 0.5, lz);
-            animalGroup.add(leg);
-          });
-
-          const tag = createLabelSprite(`${spec.emoji} ${spec.type} (100% HP)`);
-          tag.position.set(0, 3.6, 0);
-          tag.scale.set(14, 3.4, 1);
-          animalGroup.add(tag);
-
-          scene.add(animalGroup);
-          wildAnimals.push({
-            id: `wild_${idx}`,
-            spec,
-            mesh: animalGroup,
-            tag,
-            x: ax,
-            z: az,
-            hp: spec.maxHp,
-            maxHp: spec.maxHp,
-            tamed: false,
-            wanderAngle: idx
-          });
-        });
-      }
-
-      function handleCombatOrTameF() {
-        if (!state.started) return;
-        playerAttackTimer = 0.45;
-        const px = playerGroup.position.x;
-        const pz = playerGroup.position.z;
-
-        const smithLvl = state.buildings.qurol_ustaxonasi ? state.buildings.qurol_ustaxonasi.level : 0;
-        const trainLvl = state.buildings.mashq_maydoni ? state.buildings.mashq_maydoni.level : 0;
-        const dmg = 26 + state.troops * 3 + smithLvl * 8 + trainLvl * 6;
-
-        // 1. Check nearby wild animals (<= 40% HP can be tamed!)
-        for (let i = wildAnimals.length - 1; i >= 0; i--) {
-          const w = wildAnimals[i];
-          if (w.tamed) continue;
-          const dist = Math.hypot(w.x - px, w.z - pz);
-          if (dist < 18) {
-            const ratioBefore = w.hp / w.maxHp;
-            if (ratioBefore <= 0.40) {
-              // Tame!
-              w.tamed = true;
-              state.tamedAnimals.push({
-                id: w.id,
-                type: w.spec.type,
-                emoji: w.spec.emoji,
-                hp: Math.max(30, Math.round(w.maxHp * 0.7)),
-                maxHp: w.maxHp,
-                level: 1,
-                habit: w.spec.habit
-              });
-              scene.remove(w.mesh);
-              wildAnimals.splice(i, 1);
-              showToast(`🐾 ${w.spec.emoji} ${w.spec.type} (<=40% HP) muvaffaqiyatli bo‘ysundirildi!`, '#2dd4bf');
-              recordQuestProgress('tame_animal', 1);
-              updateHUD();
-              return;
-            } else {
-              w.hp = Math.max(1, w.hp - dmg);
-              const pct = Math.round((w.hp / w.maxHp) * 100);
-              w.mesh.remove(w.tag);
-              w.tag = createLabelSprite(
-                `${w.spec.emoji} ${w.spec.type} (${pct}% HP)${pct <= 40 ? ' [F: BO‘YSUNDIR]' : ''}`,
-                pct <= 40 ? 'rgba(13,148,136,0.92)' : 'rgba(15,23,42,0.85)',
-                pct <= 40 ? '#ccfbf1' : '#fde68a'
-              );
-              w.tag.position.set(0, 3.6, 0);
-              w.tag.scale.set(16, 3.8, 1);
-              w.mesh.add(w.tag);
-              showToast(
-                pct <= 40
-                  ? `🎯 ${w.spec.type} ${pct}% HP (<=40%)! Yana F ni bosib bo‘ysundiring!`
-                  : `⚔️ ${w.spec.type} zaiflashtirildi: ${pct}% HP`,
-                '#fbbf24'
-              );
-              return;
+            if (attacker && attacker.isPlayer) {
+              attacker.gold += 28;
+              gainXp(attacker, 35);
             }
           }
         }
+      }
 
-        // 2. Check nearby enemy units
-        for (let j = enemyUnits.length - 1; j >= 0; j--) {
-          const e = enemyUnits[j];
-          const dist = Math.hypot(e.x - px, e.z - pz);
-          if (dist < 22) {
-            e.rig.attackTimer = 0.4;
-            e.hp -= dmg;
-            if (e.hp <= 0) {
-              // Defeated enemies join/captured into settlement!
-              const captured = 3 + Math.floor(Math.random() * 3);
-              state.population += captured;
-              state.troops += 2;
-              state.resources.gold += 35;
-              scene.remove(e.rig.root);
-              enemyUnits.splice(j, 1);
-              syncSquadFormation();
-              showToast(`🏆 ${e.name} yengildi! +${captured} yangi fuqaro va +2 askar bazaga qo‘shildi!`, '#4ade80');
-              recordQuestProgress('defeat_enemy', 1);
-              updateHUD();
-            } else {
-              showToast(`⚔️ ${e.name} jarohatlandi (${Math.max(0, e.hp)} HP)`, '#fca5a5');
+      function gainXp(hero, amount) {
+        hero.xp += amount;
+        const needed = hero.level * 120;
+        if (hero.xp >= needed) {
+          hero.xp -= needed;
+          hero.level += 1;
+          hero.maxHp += 95;
+          hero.hp = Math.min(hero.maxHp, hero.hp + 130);
+          hero.atk += 10;
+          if (hero.isPlayer) {
+            pushKillFeed(`⬆️ Daraja oshdi: Lv.${hero.level}!`, '#4ade80');
+          }
+        }
+      }
+
+      function performBasicAttack(hero) {
+        if (!hero || hero.dead || hero.atkCd > 0) return;
+        const target = findNearestEnemy(hero.x, hero.y, hero.range, hero.team);
+        hero.atkCd = 0.55;
+        if (target) {
+          hero.facing = Math.atan2(target.unit.y - hero.y, target.unit.x - hero.x);
+          if (hero.range > 140) {
+            state.projectiles.push({
+              x: hero.x,
+              y: hero.y,
+              vx: Math.cos(hero.facing) * 620,
+              vy: Math.sin(hero.facing) * 620,
+              team: hero.team,
+              owner: hero,
+              dmg: hero.atk,
+              color: hero.color,
+              radius: 7,
+              life: 0.7
+            });
+          } else {
+            addEffect(target.unit.x, target.unit.y, 38, hero.color, 0.2);
+            dealDamage(hero, target.unit, hero.atk);
+          }
+        } else {
+          addEffect(
+            hero.x + Math.cos(hero.facing) * 42,
+            hero.y + Math.sin(hero.facing) * 42,
+            30,
+            hero.color,
+            0.16
+          );
+        }
+      }
+
+      function castSkill(idx) {
+        const p = state.player;
+        if (!state.running || !p || p.dead) return;
+        if (p.cds[idx] > 0) return;
+        p.cds[idx] = p.maxCds[idx];
+
+        const aimTarget = findNearestEnemy(p.x, p.y, 380, p.team);
+        const angle = aimTarget
+          ? Math.atan2(aimTarget.unit.y - p.y, aimTarget.unit.x - p.x)
+          : p.facing;
+        p.facing = angle;
+
+        if (idx === 0) {
+          state.projectiles.push({
+            x: p.x,
+            y: p.y,
+            vx: Math.cos(angle) * 580,
+            vy: Math.sin(angle) * 580,
+            team: p.team,
+            owner: p,
+            dmg: p.atk * 1.9,
+            color: '#38bdf8',
+            radius: 16,
+            life: 0.9
+          });
+          addEffect(p.x, p.y, 44, '#38bdf8', 0.22);
+        } else if (idx === 1) {
+          p.x = Math.max(40, Math.min(MAP_SIZE - 40, p.x + Math.cos(angle) * 190));
+          p.y = Math.max(40, Math.min(MAP_SIZE - 40, p.y + Math.sin(angle) * 190));
+          addEffect(p.x, p.y, 90, '#a855f7', 0.3);
+          const e = getEnemiesOf(p.team);
+          [...e.heroes, ...e.minions].forEach(u => {
+            if (Math.hypot(u.x - p.x, u.y - p.y) <= 105) {
+              dealDamage(p, u, p.atk * 1.4);
+            }
+          });
+        } else if (idx === 2) {
+          const tx = aimTarget ? aimTarget.unit.x : p.x + Math.cos(angle) * 120;
+          const ty = aimTarget ? aimTarget.unit.y : p.y + Math.sin(angle) * 120;
+          addEffect(tx, ty, 155, '#f59e0b', 0.55);
+          const e = getEnemiesOf(p.team);
+          [...e.heroes, ...e.minions, ...e.towers].forEach(u => {
+            if (Math.hypot(u.x - tx, u.y - ty) <= 165) {
+              dealDamage(p, u, p.atk * 3.1);
+            }
+          });
+        }
+      }
+
+      // =====================================================================
+      // 5. UPDATE LOOP (CAMERA-RELATIVE MOVEMENT, AI, MINIONS, TOWERS)
+      // =====================================================================
+      function moveToward(entity, tx, ty, dt) {
+        const dx = tx - entity.x;
+        const dy = ty - entity.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist > 4) {
+          entity.x += (dx / dist) * entity.speed * dt;
+          entity.y += (dy / dist) * entity.speed * dt;
+          entity.facing = Math.atan2(dy, dx);
+        }
+      }
+
+      function getLaneWaypoint(team, lane) {
+        if (lane === 'top') return team === 'blue' ? { x: 260, y: 260 } : { x: 260, y: MAP_SIZE - 260 };
+        if (lane === 'bot') return team === 'blue' ? { x: MAP_SIZE - 260, y: MAP_SIZE - 260 } : { x: MAP_SIZE - 260, y: 260 };
+        return team === 'blue' ? { x: MAP_SIZE - 260, y: 260 } : { x: 260, y: MAP_SIZE - 260 };
+      }
+
+      function update(dt) {
+        if (!state.running || state.ended) return;
+
+        state.time += dt;
+        state.waveTimer -= dt;
+        if (state.waveTimer <= 0) {
+          state.waveTimer = 14;
+          spawnMinionWave();
+        }
+
+        const p = state.player;
+        if (p && !p.dead) {
+          let sx = joyVec.x;
+          let sy = joyVec.y;
+          if (keys.has('KeyA') || keys.has('ArrowLeft')) sx -= 1;
+          if (keys.has('KeyD') || keys.has('ArrowRight')) sx += 1;
+          if (keys.has('KeyW') || keys.has('ArrowUp')) sy -= 1;
+          if (keys.has('KeyS') || keys.has('ArrowDown')) sy += 1;
+
+          const mLen = Math.hypot(sx, sy);
+          if (mLen > 0.05) {
+            const norm = Math.min(1, mLen);
+            const nx = sx / mLen;
+            const ny = sy / mLen;
+            // Rotate movement vector by camera yaw so WASD always matches what user sees
+            const cosY = Math.cos(camCtrl.yaw);
+            const sinY = Math.sin(camCtrl.yaw);
+            const worldDx = nx * cosY + ny * sinY;
+            const worldDz = -nx * sinY + ny * cosY;
+
+            p.x += worldDx * norm * p.speed * dt;
+            p.y += worldDz * norm * p.speed * dt;
+            p.facing = Math.atan2(worldDz, worldDx);
+          }
+          p.x = Math.max(36, Math.min(MAP_SIZE - 36, p.x));
+          p.y = Math.max(36, Math.min(MAP_SIZE - 36, p.y));
+
+          p.gold += dt * 4;
+          const homeX = 240, homeY = MAP_SIZE - 240;
+          if (Math.hypot(p.x - homeX, p.y - homeY) < 170) {
+            p.hp = Math.min(p.maxHp, p.hp + 120 * dt);
+          }
+        }
+
+        state.heroes.forEach(h => {
+          if (h.dead) {
+            h.respawnTimer -= dt;
+            if (h.respawnTimer <= 0) {
+              h.dead = false;
+              h.hp = h.maxHp;
+              h.x = h.team === 'blue' ? 320 : MAP_SIZE - 320;
+              h.y = h.team === 'blue' ? MAP_SIZE - 320 : 320;
             }
             return;
           }
-        }
+          h.atkCd = Math.max(0, h.atkCd - dt);
+          h.invisibleTimer = Math.max(0, h.invisibleTimer - dt);
+          for (let i = 0; i < 3; i++) h.cds[i] = Math.max(0, h.cds[i] - dt);
 
-        showToast('Yaqin atrofda dushman yoki yovvoyi hayvon topilmadi.', '#94a3b8');
-      }
-
-      // =========================================================================
-      // 11. PROXIMITY [E] PROMPTS & CONTEXT MENUS (BUILDINGS, CABINS, RESCUES)
-      // =========================================================================
-      let activeProximityTarget = null;
-
-      function detectProximityTarget() {
-        if (!state.started) return null;
-        const px = playerGroup.position.x;
-        const pz = playerGroup.position.z;
-
-        // 1. Check stranded rescue boats
-        for (const boat of rescueBoats) {
-          if (!boat.rescued && Math.hypot(boat.x - px, boat.z - pz) < 22) {
-            return { type: 'rescue_boat', boat, label: `Qutqaruv qayig‘idan odam olish` };
-          }
-        }
-
-        // 2. Check ship cabins if near ship
-        if (shipGroup && Math.hypot(shipGroup.position.x - px, shipGroup.position.z - pz) < 24) {
-          const cabinKeys = ['captain', 'armory', 'cargo', 'crew'];
-          for (const ck of cabinKeys) {
-            const cPos = new THREE.Vector3();
-            const child = shipCabinsGroup.children[cabinKeys.indexOf(ck)];
-            if (child) {
-              child.getWorldPosition(cPos);
-              if (Math.hypot(cPos.x - px, cPos.z - pz) < 9) {
-                return { type: 'cabin', cabinKey: ck, label: `${state.cabins[ck].name}ga kirish` };
+          if (!h.isPlayer) {
+            const lowHp = h.hp < h.maxHp * 0.25;
+            if (lowHp) {
+              moveToward(h, h.team === 'blue' ? 240 : MAP_SIZE - 240, h.team === 'blue' ? MAP_SIZE - 240 : 240, dt);
+              if (Math.hypot(h.x - (h.team === 'blue' ? 240 : MAP_SIZE - 240), h.y - (h.team === 'blue' ? MAP_SIZE - 240 : 240)) < 180) {
+                h.hp = Math.min(h.maxHp, h.hp + 110 * dt);
+              }
+            } else {
+              const target = findNearestEnemy(h.x, h.y, h.range + 180, h.team);
+              if (target) {
+                if (target.dist <= h.range) performBasicAttack(h);
+                else moveToward(h, target.unit.x, target.unit.y, dt);
+              } else {
+                const wp = getLaneWaypoint(h.team, h.lane);
+                moveToward(h, wp.x, wp.y, dt);
               }
             }
           }
-          return {
-            type: 'ship_board',
-            label: state.mode === 'ship' ? 'Kemadan qirg‘oqqa tushish' : 'Kemaga chiqish va suzish'
-          };
-        }
+        });
 
-        // 3. Check base buildings
-        for (const def of BUILDING_DEFS) {
-          const b = state.buildings[def.id];
-          if (Math.hypot(b.x - px, b.z - pz) < 18) {
-            return { type: 'building', buildingId: def.id, label: `${b.name} menyusi` };
-          }
-        }
-
-        return null;
-      }
-
-      function updateProximityPrompt() {
-        const promptEl = document.getElementById('interact-prompt');
-        const labelEl = document.getElementById('interact-label');
-        if (!promptEl || !labelEl) return;
-
-        const target = detectProximityTarget();
-        activeProximityTarget = target;
-
-        if (target) {
-          labelEl.textContent = target.label;
-          promptEl.classList.add('visible');
-        } else {
-          promptEl.classList.remove('visible');
-        }
-      }
-
-      function triggerInteractE() {
-        const target = activeProximityTarget || detectProximityTarget();
-        if (!target) {
-          openBaseOverviewModal();
-          return;
-        }
-
-        if (target.type === 'rescue_boat') {
-          target.boat.rescued = true;
-          scene.remove(target.boat.mesh);
-          const saved = 4;
-          state.population += saved;
-          state.resources.gold += 25;
-          showToast(`🛟 Qayiqdan ${saved} kishi qutqarildi va bazadagi uylarga joylashtirildi!`, '#2dd4bf');
-          recordQuestProgress('rescue_boat', 1);
-          updateHUD();
-          return;
-        }
-
-        if (target.type === 'ship_board') {
-          toggleShipMode();
-          return;
-        }
-
-        if (target.type === 'cabin') {
-          openCabinModal(target.cabinKey);
-          return;
-        }
-
-        if (target.type === 'building') {
-          openContextMenuForBuilding(target.buildingId);
-        }
-      }
-
-      function openContextMenuForBuilding(buildingId) {
-        const b = state.buildings[buildingId];
-        if (!b) return;
-
-        document.getElementById('context-title').textContent = `🏛️ ${b.name}`;
-        document.getElementById('context-subtitle').textContent = b.desc;
-
-        const stepWood = b.level === 0 ? Math.max(8, Math.round(b.cost.wood * 0.35)) : b.stepCost.wood;
-        const stepStone = b.level === 0 ? Math.max(6, Math.round(b.cost.stone * 0.35)) : b.stepCost.stone;
-        const stepGold = b.level === 0 ? Math.max(6, Math.round(b.cost.gold * 0.35)) : b.stepCost.gold;
-
-        const body = document.getElementById('context-body');
-        body.innerHTML = `
-          <div class="p-3 rounded-xl bg-slate-900/80 border border-slate-700/70 flex flex-wrap justify-between gap-2">
-            <div>Holat: <strong class="text-amber-300">${b.level === 0 ? `Qurilmoqda (${b.progress}%)` : `${b.level}-daraja / ${b.maxLevel}`}</strong></div>
-            <div>Resurslaringiz: <strong>${Math.floor(state.resources.wood)}🪵 ${Math.floor(state.resources.stone)}🪨 ${Math.floor(state.resources.gold)}🪙</strong></div>
-          </div>
-
-          <div class="p-3 rounded-xl bg-slate-900/70 border border-slate-700/60 flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <div class="font-bold text-slate-100">${b.level === 0 ? 'Birma-bir qurish qadami' : 'Darajani oshirish qadami'}</div>
-              <div class="text-slate-400">Kerakli resurs: <span class="text-amber-300 font-semibold">${stepWood}🪵 ${stepStone}🪨 ${stepGold}🪙</span></div>
-            </div>
-            <button id="modal-btn-construct" type="button" class="btn-pill btn-gold">
-              ${b.level === 0 ? '🔨 Qurish (+40%)' : '⬆️ Rivojlantirish'}
-            </button>
-          </div>
-
-          ${
-            (b.propType === 'pet_nest' || b.propType === 'pet_care')
-              ? renderPetsSectionHtml()
-              : ''
-          }
-        `;
-
-        document.getElementById('context-modal').classList.remove('hidden');
-        document.getElementById('modal-btn-construct').onclick = () => constructOrUpgradeBuilding(buildingId);
-
-        if (b.propType === 'pet_nest' || b.propType === 'pet_care') {
-          attachPetActionListeners();
-        }
-      }
-
-      function renderPetsSectionHtml() {
-        if (state.tamedAnimals.length === 0) {
-          return `<div class="p-3 rounded-xl bg-slate-900/60 border border-slate-800 text-slate-400">
-            Hali bo‘ysundirilgan hayvon yo‘q. Yovvoyi hayvon jonini <strong>&le;40% HP</strong> ga tushirib, <strong>F</strong> bilan bo‘ysundiring!
-          </div>`;
-        }
-        return state.tamedAnimals.map((p, idx) => `
-          <div class="p-3 rounded-xl bg-slate-900/80 border border-teal-500/30 flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <div class="font-bold text-teal-300">${p.emoji} ${p.type} (Lv.${p.level})</div>
-              <div class="text-slate-400">HP: ${p.hp}/${p.maxHp} • Odati: ${p.habit}</div>
-            </div>
-            <button type="button" data-pet-idx="${idx}" class="btn-pill btn-teal pet-heal-btn">
-              💚 Davolash & Mashq (15🪙)
-            </button>
-          </div>
-        `).join('');
-      }
-
-      function attachPetActionListeners() {
-        document.querySelectorAll('.pet-heal-btn').forEach(btn => {
-          btn.onclick = () => {
-            const idx = Number(btn.getAttribute('data-pet-idx'));
-            const pet = state.tamedAnimals[idx];
-            if (!pet) return;
-            if (state.resources.gold < 15) {
-              showToast('15🪙 oltin yetishmayapti!', '#f43f5e');
-              return;
+        state.minions = state.minions.filter(m => !m.dead);
+        state.minions.forEach(m => {
+          m.atkCd = Math.max(0, m.atkCd - dt);
+          const target = findNearestEnemy(m.x, m.y, 175, m.team);
+          if (target) {
+            if (target.dist <= m.range) {
+              if (m.atkCd <= 0) {
+                m.atkCd = 0.9;
+                dealDamage(m, target.unit, m.atk);
+              }
+            } else {
+              moveToward(m, target.unit.x, target.unit.y, dt);
             }
-            state.resources.gold -= 15;
-            pet.level += 1;
-            pet.maxHp += 25;
-            pet.hp = pet.maxHp;
-            showToast(`${pet.emoji} ${pet.type} davolandi va ${pet.level}-darajaga chiqdi!`, '#2dd4bf');
-            updateHUD();
-            attachPetActionListeners();
-          };
-        });
-      }
-
-      function openCabinModal(cabinKey) {
-        const cab = state.cabins[cabinKey];
-        if (!cab) return;
-
-        document.getElementById('context-title').textContent = `⚓ ${cab.name} (${cab.level}-daraja)`;
-        document.getElementById('context-subtitle').textContent = cab.desc;
-
-        const body = document.getElementById('context-body');
-        body.innerHTML = `
-          <div class="p-3 rounded-xl bg-slate-900/80 border border-slate-700/70 space-y-1">
-            <div>Kema bosqichi: <strong class="text-amber-300">${state.shipStage} / 4</strong></div>
-            <div>Aholi va Ekipaj: <strong class="text-emerald-300">${state.population} kishi (⚔️${state.troops} askar)</strong></div>
-            <div>Bo‘ysundirilgan hayvonlar: <strong class="text-teal-300">${state.tamedAnimals.length} ta</strong></div>
-          </div>
-
-          <div class="flex flex-wrap gap-2">
-            <button id="btn-upgrade-cabin" type="button" class="btn-pill btn-teal">
-              ⬆️ Kayutani oshirish (25🪵 20🪨 20🪙)
-            </button>
-            <button id="btn-upgrade-ship-stage" type="button" class="btn-pill btn-gold">
-              ⛵ Kemani keyingi bosqichga oshirish (45🪵 35🪨 40🪙)
-            </button>
-          </div>
-        `;
-
-        document.getElementById('context-modal').classList.remove('hidden');
-
-        document.getElementById('btn-upgrade-cabin').onclick = () => {
-          if (state.resources.wood < 25 || state.resources.stone < 20 || state.resources.gold < 20) {
-            showToast('Kayuta uchun resurs yetarli emas!', '#f43f5e');
-            return;
+          } else {
+            const wp = getLaneWaypoint(m.team, m.lane);
+            moveToward(m, wp.x, wp.y, dt);
           }
-          state.resources.wood -= 25;
-          state.resources.stone -= 20;
-          state.resources.gold -= 20;
-          cab.level += 1;
-          showToast(`⚓ ${cab.name} ${cab.level}-darajaga oshirildi!`, '#2dd4bf');
-          recordQuestProgress('upgrade_ship', 1);
-          updateHUD();
-          openCabinModal(cabinKey);
-        };
-
-        document.getElementById('btn-upgrade-ship-stage').onclick = () => {
-          if (state.shipStage >= 4) {
-            showToast('Kema allaqachon 4-bosqichda!', '#2dd4bf');
-            return;
-          }
-          if (state.resources.wood < 45 || state.resources.stone < 35 || state.resources.gold < 40) {
-            showToast('Kema bosqichi uchun resurs yetarli emas!', '#f43f5e');
-            return;
-          }
-          state.resources.wood -= 45;
-          state.resources.stone -= 35;
-          state.resources.gold -= 40;
-          state.shipStage += 1;
-          createFourStageShip();
-          showToast(`⛵ Kema ${state.shipStage}-bosqichga ko‘tarildi!`, '#fbbf24');
-          recordQuestProgress('upgrade_ship', 1);
-          updateHUD();
-          openCabinModal(cabinKey);
-        };
-      }
-
-      function openBaseOverviewModal() {
-        document.getElementById('context-title').textContent = `🏗️ Baza & Binolar (${getSettlementStage()})`;
-        document.getElementById('context-subtitle').textContent = 'Istalgan binoni tanlab birma-bir quring yoki darajasini oshiring';
-
-        const body = document.getElementById('context-body');
-        body.innerHTML = BUILDING_DEFS.map(def => {
-          const b = state.buildings[def.id];
-          return `
-            <div class="p-2.5 rounded-xl bg-slate-900/75 border border-slate-700/60 flex items-center justify-between gap-2">
-              <div>
-                <div class="font-bold text-slate-100">${b.name} <span class="text-amber-300">${b.level === 0 ? `(${b.progress}%)` : `Lv.${b.level}`}</span></div>
-                <div class="text-[11px] text-slate-400">${b.desc}</div>
-              </div>
-              <button type="button" data-b-id="${def.id}" class="btn-pill btn-gold open-single-b-btn">
-                Ochish
-              </button>
-            </div>
-          `;
-        }).join('');
-
-        document.getElementById('context-modal').classList.remove('hidden');
-        body.querySelectorAll('.open-single-b-btn').forEach(btn => {
-          btn.onclick = () => openContextMenuForBuilding(btn.getAttribute('data-b-id'));
-        });
-      }
-
-      function toggleShipMode() {
-        if (!shipGroup) return;
-        if (state.mode === 'foot') {
-          const d = Math.hypot(shipGroup.position.x - playerGroup.position.x, shipGroup.position.z - playerGroup.position.z);
-          if (d > 45) {
-            // Move ship gently near player or warp onto ship if close to sea/shore
-            shipGroup.position.set(playerGroup.position.x + 12, 0, playerGroup.position.z + 12);
-          }
-          state.mode = 'ship';
-          showToast('⚓ Kemaga chiqdingiz! W/A/S/D bilan dengizda suzing.', '#38bdf8');
-        } else {
-          state.mode = 'foot';
-          playerGroup.position.set(shipGroup.position.x, getTerrainHeight(shipGroup.position.x, shipGroup.position.z), shipGroup.position.z);
-          showToast('🚶 Qirg‘oqqa tushdingiz!', '#4ade80');
-        }
-        updateHUD();
-      }
-
-      // =========================================================================
-      // 12. 1-TAP FULL WORLD MAP RENDERER
-      // =========================================================================
-      function openWorldMapModal() {
-        document.getElementById('world-map-modal').classList.remove('hidden');
-        renderWorldMapCanvas();
-      }
-
-      function renderWorldMapCanvas() {
-        const canvas = document.getElementById('world-map-canvas');
-        const listEl = document.getElementById('world-map-list');
-        if (!canvas || !listEl) return;
-
-        const ctx = canvas.getContext('2d');
-        const w = canvas.width;
-        const h = canvas.height;
-        const cx = w / 2;
-        const cy = h / 2;
-        const scale = (w * 0.44) / WORLD_RADIUS;
-
-        ctx.clearRect(0, 0, w, h);
-        ctx.fillStyle = '#071c30';
-        ctx.fillRect(0, 0, w, h);
-
-        // World boundary circle (R = 7200)
-        ctx.strokeStyle = 'rgba(56, 189, 248, 0.45)';
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.arc(cx, cy, WORLD_RADIUS * scale, 0, Math.PI * 2);
-        ctx.stroke();
-
-        listEl.innerHTML = '';
-
-        ISLAND_SPECS.forEach(isl => {
-          const ix = cx + isl.x * scale;
-          const iy = cy + isl.z * scale;
-          const ir = Math.max(7, isl.radius * scale);
-
-          // Draw silhouette polygon
-          ctx.beginPath();
-          isl.silhouette.forEach(([px, py], idx) => {
-            const sx = ix + px * isl.radius * scale;
-            const sy = iy + py * isl.radius * scale;
-            if (idx === 0) ctx.moveTo(sx, sy);
-            else ctx.lineTo(sx, sy);
-          });
-          ctx.closePath();
-          ctx.fillStyle = isl.isBase ? 'rgba(245, 158, 11, 0.72)' : 'rgba(52, 211, 153, 0.62)';
-          ctx.fill();
-          ctx.strokeStyle = '#f8fafc';
-          ctx.lineWidth = 1.3;
-          ctx.stroke();
-
-          ctx.fillStyle = '#f8fafc';
-          ctx.font = 'bold 10px Inter, sans-serif';
-          ctx.textAlign = 'center';
-          ctx.fillText(isl.name, ix, iy - ir - 4);
-
-          const item = document.createElement('div');
-          item.className = 'p-2.5 rounded-xl bg-slate-900/75 border border-slate-700/70 flex items-center justify-between gap-2';
-          item.innerHTML = `
-            <div>
-              <div class="font-bold text-slate-100">${isl.name} ${isl.isBase ? '⭐' : ''}</div>
-              <div class="text-[10.5px] text-slate-400">${isl.role}</div>
-            </div>
-            <button type="button" class="btn-pill btn-teal text-[11px] px-2.5 py-1">Yo‘nalish</button>
-          `;
-          item.querySelector('button').onclick = () => {
-            state.waypoint = { x: isl.x, z: isl.z, name: isl.name };
-            showToast(`🧭 Yo‘nalish belgilandi: ${isl.name}`, '#38bdf8');
-            document.getElementById('world-map-modal').classList.add('hidden');
-          };
-          listEl.appendChild(item);
         });
 
-        // Player / Ship marker
-        const activePos = state.mode === 'ship' && shipGroup ? shipGroup.position : playerGroup.position;
-        const pxMap = cx + activePos.x * scale;
-        const pyMap = cy + activePos.z * scale;
-        ctx.fillStyle = '#ef4444';
-        ctx.beginPath();
-        ctx.arc(pxMap, pyMap, 5.5, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.strokeStyle = '#ffffff';
-        ctx.lineWidth = 2;
-        ctx.stroke();
-      }
-
-      // =========================================================================
-      // 13. CAMERA-RELATIVE MOVEMENT, STEERING & MAIN GAME LOOP
-      // =========================================================================
-      function updateMovementAndEntities(dt, elapsed) {
-        if (!state.started) return;
-
-        // Auto-growing population & troops
-        if (elapsed - state.lastAutoPopTime >= 14) {
-          state.lastAutoPopTime = elapsed;
-          const housesLvl = state.buildings.aholi_uylari ? state.buildings.aholi_uylari.level : 1;
-          state.population += Math.max(1, housesLvl);
-          updateHUD();
-        }
-        if (elapsed - state.lastTroopGrowTime >= 22) {
-          state.lastTroopGrowTime = elapsed;
-          const barracksLvl = state.buildings.qoshin_kazarmasi ? state.buildings.qoshin_kazarmasi.level : 0;
-          if (barracksLvl > 0) {
-            state.troops += barracksLvl;
-            syncSquadFormation();
-            updateHUD();
+        state.towers.forEach(t => {
+          if (t.dead) return;
+          t.atkCd = Math.max(0, t.atkCd - dt);
+          const target = findNearestEnemy(t.x, t.y, t.range, t.team);
+          if (target && t.atkCd <= 0) {
+            t.atkCd = 1.15;
+            const ang = Math.atan2(target.unit.y - t.y, target.unit.x - t.x);
+            state.projectiles.push({
+              x: t.x,
+              y: t.y,
+              vx: Math.cos(ang) * 520,
+              vy: Math.sin(ang) * 520,
+              team: t.team,
+              owner: t,
+              dmg: t.atk,
+              color: t.team === 'blue' ? '#60a5fa' : '#f87171',
+              radius: 9,
+              life: 0.75
+            });
           }
-        }
+        });
 
-        // Camera-relative horizontal basis vectors:
-        // Forward in camera horizontal plane: (-sin(yaw), 0, -cos(yaw))
-        // Right in camera horizontal plane: (cos(yaw), 0, -sin(yaw))
-        let moveRight = 0;
-        let moveForward = 0;
-        if (keysDown.has('KeyA') || keysDown.has('ArrowLeft')) moveRight -= 1;
-        if (keysDown.has('KeyD') || keysDown.has('ArrowRight')) moveRight += 1;
-        if (keysDown.has('KeyW') || keysDown.has('ArrowUp')) moveForward += 1;
-        if (keysDown.has('KeyS') || keysDown.has('ArrowDown')) moveForward -= 1;
-
-        const hasInput = moveRight !== 0 || moveForward !== 0;
-
-        const forwardX = -Math.sin(camState.yaw);
-        const forwardZ = -Math.cos(camState.yaw);
-        const rightX = Math.cos(camState.yaw);
-        const rightZ = -Math.sin(camState.yaw);
-
-        let dirX = forwardX * moveForward + rightX * moveRight;
-        let dirZ = forwardZ * moveForward + rightZ * moveRight;
-        const len = Math.hypot(dirX, dirZ);
-        if (len > 0.0001) {
-          dirX /= len;
-          dirZ /= len;
-        }
-
-        if (state.mode === 'ship' && shipGroup) {
-          const speed = 44 + state.shipStage * 10;
-          if (hasInput) {
-            shipGroup.position.x += dirX * speed * dt;
-            shipGroup.position.z += dirZ * speed * dt;
-
-            // Clamp inside WORLD_RADIUS = 7200
-            const rDist = Math.hypot(shipGroup.position.x, shipGroup.position.z);
-            if (rDist > WORLD_RADIUS - 80) {
-              const ratio = (WORLD_RADIUS - 80) / rDist;
-              shipGroup.position.x *= ratio;
-              shipGroup.position.z *= ratio;
+        for (let i = state.projectiles.length - 1; i >= 0; i--) {
+          const pr = state.projectiles[i];
+          pr.x += pr.vx * dt;
+          pr.y += pr.vy * dt;
+          pr.life -= dt;
+          if (pr.life <= 0) {
+            state.projectiles.splice(i, 1);
+            continue;
+          }
+          const e = getEnemiesOf(pr.team);
+          let hit = false;
+          for (const u of [...e.heroes, ...e.minions, ...e.towers]) {
+            if (Math.hypot(u.x - pr.x, u.y - pr.y) <= (u.radius || 14) + pr.radius) {
+              addEffect(pr.x, pr.y, pr.radius * 2.2, pr.color, 0.16);
+              dealDamage(pr.owner, u, pr.dmg);
+              hit = true;
+              break;
             }
-
-            const targetRotY = Math.atan2(dirX, dirZ);
-            shipGroup.rotation.y = targetRotY;
           }
-
-          // Water bobbing & wave roll
-          shipGroup.position.y = Math.sin(elapsed * 2.4) * 0.45;
-          shipGroup.rotation.z = Math.sin(elapsed * 1.9) * 0.04;
-          playerGroup.position.set(shipGroup.position.x, shipGroup.position.y + 3.2, shipGroup.position.z);
-          animateHumanRig(playerRig, false, 0, dt, playerAttackTimer);
-        } else {
-          const speed = 22;
-          if (hasInput) {
-            const nextX = playerGroup.position.x + dirX * speed * dt;
-            const nextZ = playerGroup.position.z + dirZ * speed * dt;
-
-            // Keep within WORLD_RADIUS = 7200
-            const rDist = Math.hypot(nextX, nextZ);
-            if (rDist <= WORLD_RADIUS - 60) {
-              playerGroup.position.x = nextX;
-              playerGroup.position.z = nextZ;
-            }
-            playerGroup.rotation.y = Math.atan2(dirX, dirZ);
-          }
-
-          playerGroup.position.y = getTerrainHeight(playerGroup.position.x, playerGroup.position.z);
-          if (playerAttackTimer > 0) playerAttackTimer = Math.max(0, playerAttackTimer - dt);
-          animateHumanRig(playerRig, hasInput, 1.0, dt, playerAttackTimer);
+          if (hit) state.projectiles.splice(i, 1);
         }
 
-        // Update current island label
-        const curIsl = getIslandAt(playerGroup.position.x, playerGroup.position.z);
-        const newIslId = curIsl ? curIsl.id : 'open_sea';
-        if (newIslId !== state.currentIslandId) {
-          state.currentIslandId = newIslId;
-          updateHUD();
+        for (let i = state.effects.length - 1; i >= 0; i--) {
+          state.effects[i].life -= dt;
+          if (state.effects[i].life <= 0) state.effects.splice(i, 1);
         }
 
-        // Update following squad in a neat non-overlapping formation behind player
-        squadUnits.forEach((unit, idx) => {
-          const row = Math.floor(idx / 3) + 1;
-          const col = (idx % 3) - 1; // -1, 0, 1
-          const backX = -Math.sin(playerGroup.rotation.y) * (row * 4.5);
-          const backZ = -Math.cos(playerGroup.rotation.y) * (row * 4.5);
-          const sideX = Math.cos(playerGroup.rotation.y) * (col * 3.4);
-          const sideZ = -Math.sin(playerGroup.rotation.y) * (col * 3.4);
-
-          const targetX = playerGroup.position.x + backX + sideX;
-          const targetZ = playerGroup.position.z + backZ + sideZ;
-          const dx = targetX - unit.rig.root.position.x;
-          const dz = targetZ - unit.rig.root.position.z;
-          const dist = Math.hypot(dx, dz);
-
-          const moving = dist > 1.2;
-          if (moving) {
-            const step = Math.min(dist, 20 * dt);
-            unit.rig.root.position.x += (dx / dist) * step;
-            unit.rig.root.position.z += (dz / dist) * step;
-            unit.rig.root.rotation.y = Math.atan2(dx, dz);
-          }
-          unit.rig.root.position.y = getTerrainHeight(unit.rig.root.position.x, unit.rig.root.position.z);
-          if (unit.attackTimer > 0) unit.attackTimer = Math.max(0, unit.attackTimer - dt);
-          animateHumanRig(unit.rig, moving, Math.min(1, dist / 6), dt, unit.attackTimer);
-        });
-
-        // Animate rescue boats bobbing
-        rescueBoats.forEach((b, idx) => {
-          if (!b.rescued) {
-            b.mesh.position.y = Math.sin(elapsed * 2 + idx) * 0.35;
-          }
-        });
-
-        // Animate wild animals wandering gently
-        wildAnimals.forEach(w => {
-          if (w.tamed) return;
-          w.wanderAngle += (Math.sin(elapsed * 0.7 + w.hp) * 0.4) * dt;
-          const nx = w.x + Math.cos(w.wanderAngle) * w.spec.speed * 0.45 * dt;
-          const nz = w.z + Math.sin(w.wanderAngle) * w.spec.speed * 0.45 * dt;
-          if (getIslandAt(nx, nz)) {
-            w.x = nx;
-            w.z = nz;
-            w.mesh.position.set(w.x, getTerrainHeight(w.x, w.z), w.z);
-            w.mesh.rotation.y = Math.atan2(Math.cos(w.wanderAngle), Math.sin(w.wanderAngle));
-          }
-        });
-
-        // Update third-person camera following target
-        const focus = state.mode === 'ship' && shipGroup ? shipGroup.position : playerGroup.position;
-        const horizDist = Math.cos(camState.pitch) * camState.distance;
-        const vertDist = Math.sin(camState.pitch) * camState.distance;
-
-        camera.position.set(
-          focus.x + Math.sin(camState.yaw) * horizDist,
-          focus.y + vertDist,
-          focus.z + Math.cos(camState.yaw) * horizDist
-        );
-        camera.lookAt(focus.x, focus.y + 3.2, focus.z);
-
-        updateProximityPrompt();
+        updateHud();
       }
 
-      let frameCount = 0;
-      let fpsAccumTime = 0;
-      let animLoopStarted = false;
+      // =====================================================================
+      // 6. RENDERING (SPHERICAL MOUSE CAMERA + OVERLAY + MINIMAP)
+      // =====================================================================
+      function drawHpBar(x, y, w, h, ratio, fillColor) {
+        ctx.fillStyle = 'rgba(2, 6, 23, 0.85)';
+        ctx.fillRect(x - w / 2, y, w, h);
+        ctx.fillStyle = fillColor;
+        ctx.fillRect(x - w / 2 + 1, y + 1, Math.max(0, (w - 2) * ratio), h - 2);
+      }
 
-      function animateLoop() {
-        requestAnimationFrame(animateLoop);
-        if (!clock || !renderer || !scene || !camera) return;
+      function render() {
+        if (!renderer || !scene || !camera) return;
 
-        const dt = Math.min(0.05, clock.getDelta());
-        const elapsed = clock.elapsedTime;
+        const p = state.player;
+        if (p) {
+          const horiz = Math.cos(camCtrl.pitch) * camCtrl.distance;
+          const vert = Math.sin(camCtrl.pitch) * camCtrl.distance;
+          const targetCamX = p.x + Math.sin(camCtrl.yaw) * horiz;
+          const targetCamY = Math.max(95, vert);
+          const targetCamZ = p.y + Math.cos(camCtrl.yaw) * horiz;
 
-        frameCount += 1;
-        fpsAccumTime += dt;
-        if (fpsAccumTime >= 0.5) {
-          const fpsEl = document.getElementById('hud-fps');
-          if (fpsEl) fpsEl.textContent = Math.round(frameCount / fpsAccumTime);
-          frameCount = 0;
-          fpsAccumTime = 0;
+          camera.position.x += (targetCamX - camera.position.x) * 0.14;
+          camera.position.y += (targetCamY - camera.position.y) * 0.14;
+          camera.position.z += (targetCamZ - camera.position.z) * 0.14;
+          camera.lookAt(p.x, 24, p.y);
         }
 
-        updateMovementAndEntities(dt, elapsed);
+        sync3DEntities();
         renderer.render(scene, camera);
+
+        ctx.clearRect(0, 0, overlayCanvas.width, overlayCanvas.height);
+
+        state.towers.forEach(t => {
+          if (t.dead) return;
+          const pos = projectToScreen(t.x, t.isNexus ? 132 : 112, t.y);
+          if (!pos.visible) return;
+          drawHpBar(pos.x, pos.y, t.isNexus ? 86 : 54, 8, t.hp / t.maxHp, t.team === 'blue' ? '#38bdf8' : '#f87171');
+        });
+
+        state.minions.forEach(m => {
+          if (m.dead) return;
+          const pos = projectToScreen(m.x, 38, m.y);
+          if (!pos.visible) return;
+          drawHpBar(pos.x, pos.y, 26, 4, m.hp / m.maxHp, m.team === 'blue' ? '#38bdf8' : '#f43f5e');
+        });
+
+        state.heroes.forEach(h => {
+          if (h.dead) return;
+          const pos = projectToScreen(h.x, 76, h.y);
+          if (!pos.visible) return;
+          ctx.fillStyle = '#f8fafc';
+          ctx.font = 'bold 11px Inter, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(`Lv.${h.level} ${h.name}`, pos.x, pos.y - 6);
+          drawHpBar(pos.x, pos.y, 54, 7, h.hp / h.maxHp, h.team === 'blue' ? '#4ade80' : '#f87171');
+        });
+
+        if (state.running) drawMinimap();
       }
 
-      // =========================================================================
-      // 14. GUARANTEED START FLOW, EVENTS & RESIZE HANDLERS
-      // =========================================================================
-      function startGameNow() {
-        const startScreen = document.getElementById('start-screen');
-        const hud = document.getElementById('game-hud');
-        const errBanner = document.getElementById('start-error-banner');
+      function drawMinimap() {
+        const size = Math.min(132, Math.max(96, window.innerWidth * 0.17));
+        const mx = 12;
+        const my = 52;
+        const scale = size / MAP_SIZE;
 
-        try {
-          if (!scene) {
-            initThreeScene();
-          }
-          if (state.quests.length === 0) {
-            generateQuestBatch();
-          }
-          state.started = true;
-          updateHUD();
+        ctx.save();
+        ctx.fillStyle = 'rgba(7, 17, 32, 0.84)';
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.5)';
+        ctx.lineWidth = 2;
+        ctx.fillRect(mx, my, size, size);
+        ctx.strokeRect(mx, my, size, size);
 
-          if (startScreen) startScreen.classList.add('hidden');
-          if (hud) hud.style.display = 'flex';
+        state.towers.forEach(t => {
+          if (t.dead) return;
+          ctx.fillStyle = t.team === 'blue' ? '#38bdf8' : '#ef4444';
+          ctx.beginPath();
+          ctx.arc(mx + t.x * scale, my + t.y * scale, t.isNexus ? 5 : 3, 0, Math.PI * 2);
+          ctx.fill();
+        });
 
-          if (!animLoopStarted) {
-            animLoopStarted = true;
-            animateLoop();
+        state.heroes.forEach(h => {
+          if (h.dead) return;
+          ctx.fillStyle = h.isPlayer ? '#facc15' : (h.team === 'blue' ? '#60a5fa' : '#f87171');
+          ctx.beginPath();
+          ctx.arc(mx + h.x * scale, my + h.y * scale, h.isPlayer ? 4 : 3, 0, Math.PI * 2);
+          ctx.fill();
+        });
+        ctx.restore();
+      }
+
+      function updateHud() {
+        const p = state.player;
+        if (!p) return;
+        const mm = String(Math.floor(state.time / 60)).padStart(2, '0');
+        const ss = String(Math.floor(state.time % 60)).padStart(2, '0');
+        document.getElementById('hud-timer').textContent = `${mm}:${ss}`;
+        document.getElementById('hud-blue-kills').textContent = state.blueKills;
+        document.getElementById('hud-red-kills').textContent = state.redKills;
+        document.getElementById('hud-lvl').textContent = p.level;
+        document.getElementById('hud-kda').textContent = `${p.kills}/${p.deaths}/${p.assists}`;
+        document.getElementById('hud-gold').textContent = Math.floor(p.gold);
+
+        const banner = document.getElementById('respawn-banner');
+        if (p.dead) {
+          banner.classList.remove('hidden');
+          document.getElementById('respawn-sec').textContent = Math.ceil(p.respawnTimer);
+        } else {
+          banner.classList.add('hidden');
+        }
+
+        for (let i = 0; i < 3; i++) {
+          const ov = document.getElementById(`cd-${i + 1}`);
+          if (p.cds[i] > 0) {
+            ov.classList.remove('hidden');
+            ov.textContent = p.cds[i].toFixed(1);
+          } else {
+            ov.classList.add('hidden');
           }
-        } catch (err) {
-          if (errBanner) {
-            errBanner.textContent = `Ishga tushirishda xatolik: ${err && err.message ? err.message : err}`;
-            errBanner.classList.remove('hidden');
-          }
-          if (startScreen) startScreen.classList.add('hidden');
-          if (hud) hud.style.display = 'flex';
         }
       }
 
-      function bindEvents() {
-        const startBtn = document.getElementById('btn-start-game');
-        if (startBtn) {
-          startBtn.addEventListener('click', startGameNow);
-        }
-
-        // Top HUD modal buttons
-        document.getElementById('btn-open-map').addEventListener('click', openWorldMapModal);
-        document.getElementById('btn-close-map').addEventListener('click', () => {
-          document.getElementById('world-map-modal').classList.add('hidden');
-        });
-
-        document.getElementById('btn-open-quests').addEventListener('click', () => {
-          renderQuestsModal();
-          document.getElementById('quests-modal').classList.remove('hidden');
-        });
-        document.getElementById('btn-close-quests').addEventListener('click', () => {
-          document.getElementById('quests-modal').classList.add('hidden');
-        });
-
-        document.getElementById('btn-open-base').addEventListener('click', openBaseOverviewModal);
-        document.getElementById('btn-open-ship').addEventListener('click', () => openCabinModal('captain'));
-        document.getElementById('btn-close-context').addEventListener('click', () => {
-          document.getElementById('context-modal').classList.add('hidden');
-        });
-
-        document.getElementById('btn-toggle-mode').addEventListener('click', toggleShipMode);
-        document.getElementById('interact-prompt').addEventListener('click', triggerInteractE);
-
-        // Keyboard controls
-        window.addEventListener('keydown', e => {
-          keysDown.add(e.code);
-          if (!state.started) return;
-
-          if (e.code === 'KeyQ') {
-            handleGatherActionQ();
-          } else if (e.code === 'KeyE') {
-            triggerInteractE();
-          } else if (e.code === 'KeyF') {
-            handleCombatOrTameF();
-          } else if (e.code === 'KeyM') {
-            const modal = document.getElementById('world-map-modal');
-            if (modal.classList.contains('hidden')) openWorldMapModal();
-            else modal.classList.add('hidden');
-          }
-        });
-
-        window.addEventListener('keyup', e => {
-          keysDown.delete(e.code);
-        });
-
-        // Mouse camera drag & wheel zoom
-        const canvas = document.getElementById('game-canvas');
-        canvas.addEventListener('mousedown', e => {
-          camState.dragging = true;
-          camState.lastX = e.clientX;
-          camState.lastY = e.clientY;
-        });
-
-        window.addEventListener('mouseup', () => {
-          camState.dragging = false;
-        });
-
-        window.addEventListener('mousemove', e => {
-          if (!camState.dragging) return;
-          const dx = e.clientX - camState.lastX;
-          const dy = e.clientY - camState.lastY;
-          camState.lastX = e.clientX;
-          camState.lastY = e.clientY;
-          camState.yaw -= dx * 0.0065;
-          camState.pitch = Math.max(0.22, Math.min(1.25, camState.pitch + dy * 0.0055));
-        });
-
-        canvas.addEventListener('wheel', e => {
-          camState.distance = Math.max(12, Math.min(75, camState.distance + e.deltaY * 0.025));
-        }, { passive: true });
-
-        // Mobile touch controls
-        const bindHoldTouch = (id, code) => {
-          const el = document.getElementById(id);
-          if (!el) return;
-          el.addEventListener('touchstart', e => { e.preventDefault(); keysDown.add(code); }, { passive: false });
-          el.addEventListener('touchend', e => { e.preventDefault(); keysDown.delete(code); }, { passive: false });
-        };
-        bindHoldTouch('touch-up', 'KeyW');
-        bindHoldTouch('touch-down', 'KeyS');
-        bindHoldTouch('touch-left', 'KeyA');
-        bindHoldTouch('touch-right', 'KeyD');
-
-        document.getElementById('touch-gather').addEventListener('click', handleGatherActionQ);
-        document.getElementById('touch-interact').addEventListener('click', triggerInteractE);
-        document.getElementById('touch-attack').addEventListener('click', handleCombatOrTameF);
-        document.getElementById('touch-cam').addEventListener('click', () => {
-          camState.yaw += Math.PI / 4;
-        });
-
-        // Responsive window resize
-        window.addEventListener('resize', () => {
-          if (!renderer || !camera) return;
-          camera.aspect = window.innerWidth / window.innerHeight;
-          camera.updateProjectionMatrix();
-          renderer.setSize(window.innerWidth, window.innerHeight);
-          if (!document.getElementById('world-map-modal').classList.contains('hidden')) {
-            renderWorldMapCanvas();
-          }
-        });
+      function endGame(victory) {
+        state.running = false;
+        state.ended = true;
+        const endOv = document.getElementById('end-overlay');
+        document.getElementById('end-badge').textContent = victory ? '🏆' : '💔';
+        document.getElementById('end-title').textContent = victory ? 'G‘ALABA!' : 'MAG‘LUBIYAT';
+        document.getElementById('end-title').className = victory
+          ? 'text-3xl font-black text-amber-300'
+          : 'text-3xl font-black text-rose-400';
+        const p = state.player;
+        document.getElementById('end-stats').textContent = `K / D / A: ${p.kills} / ${p.deaths} / ${p.assists} • Lv.${p.level}`;
+        endOv.classList.remove('hidden');
+        endOv.classList.add('flex');
       }
 
-      window.addEventListener('DOMContentLoaded', () => {
-        generateQuestBatch();
-        bindEvents();
-        try {
-          initThreeScene();
-          if (!animLoopStarted) {
-            animLoopStarted = true;
-            animateLoop();
-          }
-        } catch (err) {
-          const errBanner = document.getElementById('start-error-banner');
-          if (errBanner) {
-            errBanner.textContent = `Sahna tayyorlashda ogohlantirish: ${err && err.message ? err.message : err}. "Boshlash" tugmasini bosish davom etadi.`;
-            errBanner.classList.remove('hidden');
-          }
-        }
+      // =====================================================================
+      // 7. INPUTS, MOUSE CAMERA, SHOP & MAIN LOOP
+      // =====================================================================
+      function resetCameraView() {
+        camCtrl.yaw = 0;
+        camCtrl.pitch = 0.72;
+        camCtrl.distance = 720;
+      }
+
+      // Mouse drag orbit (left or right button) & scroll zoom
+      canvas.addEventListener('contextmenu', e => e.preventDefault());
+      canvas.addEventListener('mousedown', e => {
+        if (!state.running) return;
+        camCtrl.dragging = true;
+        camCtrl.lastX = e.clientX;
+        camCtrl.lastY = e.clientY;
+        canvas.classList.add('dragging');
       });
+      window.addEventListener('mouseup', () => {
+        camCtrl.dragging = false;
+        canvas.classList.remove('dragging');
+      });
+      window.addEventListener('mousemove', e => {
+        if (!camCtrl.dragging) return;
+        const dx = e.clientX - camCtrl.lastX;
+        const dy = e.clientY - camCtrl.lastY;
+        camCtrl.lastX = e.clientX;
+        camCtrl.lastY = e.clientY;
+        camCtrl.yaw -= dx * 0.007;
+        camCtrl.pitch = Math.max(0.28, Math.min(1.22, camCtrl.pitch + dy * 0.0055));
+      });
+      canvas.addEventListener('wheel', e => {
+        if (!state.running) return;
+        camCtrl.distance = Math.max(360, Math.min(1350, camCtrl.distance + e.deltaY * 0.55));
+      }, { passive: true });
+
+      function openShop() {
+        const p = state.player;
+        if (!p) return;
+        document.getElementById('shop-gold').textContent = Math.floor(p.gold);
+        const list = document.getElementById('shop-items');
+        list.innerHTML = '';
+        SHOP_ITEMS.forEach(item => {
+          const canBuy = p.gold >= item.cost;
+          const row = document.createElement('div');
+          row.className = 'flex items-center justify-between p-2.5 rounded-xl bg-slate-800/80 border border-slate-700';
+          row.innerHTML = `
+            <div>
+              <div class="text-sm font-bold text-slate-100">${item.name}</div>
+              <div class="text-xs text-slate-400">${item.desc}</div>
+            </div>
+            <button type="button" ${canBuy ? '' : 'disabled'} class="px-3 py-1.5 rounded-lg text-xs font-extrabold cursor-pointer ${
+              canBuy ? 'bg-amber-400 text-slate-950' : 'bg-slate-700 text-slate-400 cursor-not-allowed'
+            }">
+              ${item.cost}🪙
+            </button>
+          `;
+          row.querySelector('button').onclick = () => {
+            if (p.gold < item.cost) return;
+            p.gold -= item.cost;
+            item.apply(p);
+            pushKillFeed(`🛍️ Sotib olindi: ${item.name}`, '#facc15');
+            openShop();
+            updateHud();
+          };
+          list.appendChild(row);
+        });
+        document.getElementById('shop-modal').classList.remove('hidden');
+        document.getElementById('shop-modal').classList.add('flex');
+      }
+
+      document.getElementById('btn-play').onclick = startGame;
+      document.getElementById('btn-restart').onclick = startGame;
+      document.getElementById('btn-cam-reset').onclick = resetCameraView;
+      document.getElementById('btn-shop').onclick = openShop;
+      document.getElementById('btn-close-shop').onclick = () => {
+        document.getElementById('shop-modal').classList.add('hidden');
+        document.getElementById('shop-modal').classList.remove('flex');
+      };
+
+      document.getElementById('btn-attack').addEventListener('pointerdown', e => {
+        e.preventDefault();
+        performBasicAttack(state.player);
+      });
+      document.getElementById('btn-skill-1').addEventListener('pointerdown', e => {
+        e.preventDefault();
+        castSkill(0);
+      });
+      document.getElementById('btn-skill-2').addEventListener('pointerdown', e => {
+        e.preventDefault();
+        castSkill(1);
+      });
+      document.getElementById('btn-skill-3').addEventListener('pointerdown', e => {
+        e.preventDefault();
+        castSkill(2);
+      });
+
+      window.addEventListener('keydown', e => {
+        keys.add(e.code);
+        if (!state.running) return;
+        if (e.code === 'Space') { e.preventDefault(); performBasicAttack(state.player); }
+        if (e.code === 'KeyQ') castSkill(0);
+        if (e.code === 'KeyE') castSkill(1);
+        if (e.code === 'KeyR') castSkill(2);
+        if (e.code === 'KeyC') resetCameraView();
+      });
+      window.addEventListener('keyup', e => keys.delete(e.code));
+
+      // Touch Joystick logic
+      const joyZone = document.getElementById('joystick-zone');
+      const joyKnob = document.getElementById('joystick-knob');
+      let joyActive = false;
+
+      function handleJoyMove(clientX, clientY) {
+        const rect = joyZone.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        const maxR = rect.width * 0.36;
+        let dx = clientX - cx;
+        let dy = clientY - cy;
+        const dist = Math.hypot(dx, dy);
+        if (dist > maxR) {
+          dx = (dx / dist) * maxR;
+          dy = (dy / dist) * maxR;
+        }
+        joyKnob.style.transform = `translate(${dx}px, ${dy}px)`;
+        joyVec.x = dx / maxR;
+        joyVec.y = dy / maxR;
+      }
+
+      joyZone.addEventListener('touchstart', e => {
+        e.preventDefault();
+        joyActive = true;
+        handleJoyMove(e.touches[0].clientX, e.touches[0].clientY);
+      }, { passive: false });
+      joyZone.addEventListener('touchmove', e => {
+        e.preventDefault();
+        if (joyActive) handleJoyMove(e.touches[0].clientX, e.touches[0].clientY);
+      }, { passive: false });
+      const endJoy = () => {
+        joyActive = false;
+        joyVec.x = 0;
+        joyVec.y = 0;
+        joyKnob.style.transform = 'translate(0px, 0px)';
+      };
+      joyZone.addEventListener('touchend', endJoy);
+      joyZone.addEventListener('touchcancel', endJoy);
+
+      let lastTs = performance.now();
+      function gameLoop(ts) {
+        const dt = Math.min(0.05, (ts - lastTs) / 1000);
+        lastTs = ts;
+        update(dt);
+        render();
+        requestAnimationFrame(gameLoop);
+      }
+      requestAnimationFrame(gameLoop);
     })();
   </script>
 </body>
